@@ -7,3 +7,20 @@ The launcher uses Russian UI, localhost, no pinned memory and no preload. These 
 Put compatible LoRA files in loras. For another folder use start.bat --lora-dir "D:\\Models\\loras". Arbitrary Hugging Face model architectures are not supported by this launcher.
 
 These scripts have not been tested on a Windows GPU machine.
+
+## Local models
+
+The launcher accepts an alternate compatible Diffusers model directory:
+
+    start.bat --model-dir "models\my-model"
+    .venv\Scripts\python.exe -m fooocus_qwen --selftest --model-dir "models\my-model"
+
+The directory must contain model_index.json and the Qwen Image 2.1 component folders.
+This is not a generic Hugging Face model loader. The existing quantization and
+Turbo adapters are specific to Qwen Image 2.1. Use compatible weights only.
+The standard installer downloads the original model, not your custom model.
+The self-test also checks optional pose weights and may report them missing.
+Do not assume 16 GB system RAM is sufficient for all presets. The existing
+low-memory profile is selected automatically for GPUs below 20 GiB; choose INT8
+in the performance setup for a 16 GB GPU, or a smaller GGUF if needed.
+No GPU performance or memory measurements have been performed for this branch.
