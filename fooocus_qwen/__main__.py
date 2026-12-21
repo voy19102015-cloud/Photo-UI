@@ -55,7 +55,7 @@ def selftest(model_dir: Path = config.MODEL_DIR) -> int:
 
     chosen = settings.load()
     vram = hardware.vram_gib()
-    plan = plan_module.resolve(chosen, vram_gib=vram)
+    plan = plan_module.resolve(chosen, model_dir=model_dir, vram_gib=vram)
     print(f"[ok ] memory profile: {plan.profile} (setting: {chosen.memory_profile})")
     title = settings.PRECISION_INFO[chosen.precision].title
     if plan.int8_file is not None or plan.gguf_file is not None:
