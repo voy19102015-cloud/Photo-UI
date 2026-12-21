@@ -188,6 +188,11 @@ class WeightsPlan:
         место занимает свой файл) и без bf16-шардов энкодера, если его
         INT8-копия уже собрана.
         """
+        if self.model_dir.resolve() != config.MODEL_DIR.resolve():
+            missing = self.missing_transformer()
+            if missing:
+                raise PackageInstallError("Custom model is incomplete: " + str(missing[0]))
+            return False
         bf16 = self.int8_file is None and self.gguf_file is None
         # Пакеты — раньше весов: без них скачанное всё равно не загрузится.
         self.ensure_packages()
@@ -233,5 +238,5 @@ def resolve(
     profile = settings_module.resolve_profile(chosen.memory_profile, vram_gib)
     # Custom checkpoints use their own complete weights, not bundled quantization.
     if model_dir is not None and Path(model_dir).resolve() != config.MODEL_DIR.resolve():
-        return WeightsPlan(settings_module.PRECISION_BF16, settings_module.MEMORY_HIGH, Path(model_dir))
+        return WeightsPlan(settings_module.PRECISION_BF16, profile, Path(model_dir))
     return WeightsPlan(chosen.precision, profile, Path(model_dir or config.MODEL_DIR))
