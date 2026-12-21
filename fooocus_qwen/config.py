@@ -14,6 +14,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
+MODELS_DIR = PROJECT_ROOT / "models"
 MODEL_DIR = PROJECT_ROOT / "Qwen-Image-2.1"
 # Дополнительные веса — каждое в своём каталоге рядом с основной моделью:
 # INT8-трансформер Unsloth (замена bf16-трансформера, 7.3 ГБ) и адаптер
@@ -53,7 +54,7 @@ SYSTEM_PROMPT_DIR = RESOURCES_DIR / "prompts"
 DEFAULT_PROMPT_DIR = RESOURCES_DIR / "default_prompts"
 
 USER_DIR = PROJECT_ROOT / "user"
-OUTPUT_DIR = USER_DIR / "outputs"
+OUTPUT_DIR = PROJECT_ROOT / "downloads"
 # Рабочие каталоги заданий FreeVideo: промт, входы, отчёты движка, части
 # длинного ролика и его кэш результатов. Готовый ролик копируется в
 # OUTPUT_DIR рядом с картинками — галерея одна.
@@ -124,7 +125,7 @@ def user_pose_dir() -> Path:
 
 def ensure_directories() -> None:
     """Создаёт каталоги пользовательских данных. Вызывается при старте."""
-    for path in (OUTPUT_DIR, PROMPT_DIR, LOG_DIR):
+    for path in (OUTPUT_DIR, PROMPT_DIR, LOG_DIR, MODELS_DIR, LORA_DIR):
         path.mkdir(parents=True, exist_ok=True)
 
 
