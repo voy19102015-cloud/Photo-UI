@@ -225,6 +225,9 @@ class Studio:
         """
         from ..engine import presets
 
+        if self.config.model_dir.resolve() != config.MODEL_DIR.resolve():
+            if getattr(preset, "transformer", "") in (presets.TURBO4, presets.TURBO_OFFICIAL) or getattr(preset, "turbo", False):
+                return "Custom models: select a non-Turbo preset (e.g. MiddleQuality)."
         if getattr(preset, "transformer", "") == presets.TURBO4:
             if self.turbo4_weights_present():
                 return None
