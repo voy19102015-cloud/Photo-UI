@@ -130,7 +130,7 @@ class Settings:
     ``memory_profile`` — раскладка весов по памяти (см. ``MEMORY_PROFILES``).
     """
 
-    precision: str = PRECISION_BF16
+    precision: str = PRECISION_INT8
     sage_attention: bool = False
     memory_profile: str = MEMORY_AUTO
 
