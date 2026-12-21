@@ -1,0 +1,783 @@
+/* Геометрия оболочки: ширины, высоты, пороги переносов.
+
+   Вся она здесь, и это осознанно. Высоты раньше задавались из Python
+   параметром `height` компонента, и выразить ими можно было только
+   зависимость от окна. Зависимости от ширины колонки — нельзя, а она и
+   есть главная: в узкой колонке высокий холст оставляет изображение
+   плавать в пустом поле. Такое выражается пропорцией, то есть CSS.
+
+   Классы приходят из `ui/layout.py`; на совпадение имён есть тест в обе
+   стороны. Селекторы по внутренним классам Gradio не используются
+   намеренно: они меняются от версии к версии и ломаются молча. */
+
+:root {
+    /* Форма холста — чуть выше квадрата. Кадры бывают и 16:9, и 9:16;
+       вытянутый по вертикали холст показывает вертикальные крупнее, а
+       горизонтальным оставляет терпимые поля. */
+    --qs-board-ratio: 5 / 6;
+
+    /* Потолок по окну: сколько остаётся под холстом после шапки, полосы
+       вкладок, строки промта и отступов. Ниже нижней границы холст
+       перестаёт быть рабочим. */
+    --qs-board-max: clamp(20rem, calc(100vh - 25rem), 110rem);
+    --qs-board-min: 16rem;
+
+    /* Сетка галереи — список, а не один кадр: её высота от окна, форма ни
+       при чём. */
+    --qs-browse-height: clamp(20rem, calc(100vh - 17rem), 120rem);
+
+    /* Ширина сетки референсов (два столбца по пять слева от результата).
+       Высоту сетке задаёт поле результата, и ширина выводится из того же
+       потолка: пять рядов ячеек, заголовок, кнопка и зазоры в рост поля —
+       это около трети его высоты на два столбца, при которой ячейки выходят
+       почти квадратными. Нижняя граница — чтобы картинку было узнать, верхняя
+       — чтобы на 4K сетка не отнимала место у холста. */
+    --qs-refs-width: clamp(120px, calc(var(--qs-board-max) * 0.3), 600px);
+
+    /* Ширина панели настроек. Это форма: поля ввода и подписи имеют
+       естественную ширину, за которой только пустота. */
+    --qs-side-width: 380px;
+}
+
+/* --- окно ---------------------------------------------------------------- */
+
+/* Ширина — по окну, а не по содержимому. Прежний `max-width: 1600px` до дела
+   не доходил: контейнер стоит в колоночном flex-родителе, растягивать его
+   было некому, и ширину задавало само содержимое — 1081 px из 3840 на
+   мониторе 4K, то есть 28 % экрана под работу и 72 % под поля.
+
+   Потолок оставлен, но далёкий: строка промта во всю ширину 4K читается
+   хуже, чем в полтора раза короче, а вот холсту ширина только на пользу. */
+.gradio-container {
+    width: 96% !important;
+    max-width: 3400px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    /* Точка отсчёта для переключателя языка: он висит в углу абсолютно. */
+    position: relative !important;
+}
+
+footer { display: none !important; }
+
+/* --- переключатель языка -------------------------------------------------- */
+
+/* Правый верхний угол поверх полосы вкладок. Собственной высоты не
+   занимает: заголовок и строка с выпадающим списком отнимали её вдвоём
+   больше сотни пикселей ни за что. */
+.qs-lang {
+    position: absolute !important;
+    top: 10px !important;
+    right: 18px !important;
+    z-index: 20 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+    padding: 2px 12px !important;
+    font-weight: 600 !important;
+}
+
+/* На узком окне полоса вкладок переносится и может уехать под кнопку —
+   там она становится обычным элементом потока. */
+@media (max-width: 720px) {
+    .qs-lang { position: static !important; margin-left: auto !important; }
+}
+
+/* --- колонки рабочей строки ----------------------------------------------- */
+
+/* Ширину делят не поровну и не пропорционально. Холсту место идёт на
+   пользу — картинка крупнее, кисть точнее; панели настроек не идёт вовсе.
+   Поэтому холст тянется, панель держит свою ширину.
+
+   Базис именно нулевой: при `auto` ширину колонки задаёт её содержимое, и
+   широкая сетка галереи вытесняла панель на следующую строку — панель
+   оказывалась под картинками, а не справа. */
+.qs-canvas {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+}
+
+.qs-side {
+    flex: 0 0 var(--qs-side-width) !important;
+    min-width: 0 !important;
+}
+
+
+/* От 2200 px панели можно позволить чуть больше: «Расширенное» с его
+   ползунками и парами «подпись — значение» в 380 px ощутимо теснится.
+
+   Переопределяется сам класс, а не переменная в `:root`, и это не вкусовщина.
+   Gradio переписывает наши селекторы, приписывая к ним
+   `.gradio-container … .contain`, и внутри `@media` в браузер попадает только
+   переписанная копия. Для обычного класса приписка безвредна, а `:root`
+   превращается в `.contain :root` — селектор, которому нечему соответствовать:
+   `:root` это `<html>`, он не бывает внутри контейнера. Правило молча ничего
+   не делает: панель так и оставалась в 380 px на мониторе 4K. */
+@media (min-width: 2200px) {
+    .qs-side { flex-basis: 440px !important; }
+}
+
+/* На узком окне колонки встают друг под друга, а не сплющиваются в
+   нечитаемые полоски. Порог 1100 px — ширина, ниже которой панели уже не
+   остаётся места рядом с холстом. */
+@media (max-width: 1100px) {
+    .qs-work {
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+    }
+    .qs-work > * {
+        width: 100% !important;
+        min-width: 0 !important;
+        flex-grow: 1 !important;
+    }
+    .qs-side { flex-basis: auto !important; }
+}
+
+/* --- холсты --------------------------------------------------------------- */
+
+/* Высота холста зависит от двух вещей сразу: от окна (выше остатка расти
+   некуда) и от собственной ширины (в узкой колонке высокий холст оставляет
+   картинку плавать в пустом поле). Первое — `max-height`, второе —
+   `aspect-ratio`; побеждает меньшее, и это ровно то, что нужно.
+
+   `height: auto` обязателен: Gradio ставит высоту инлайном, и без него
+   пропорция до дела не доходит. Нижняя граница нужна пустому холсту —
+   иначе он схлопывается в полоску с надписью «перетащите файл». */
+.qs-board {
+    height: auto !important;
+    aspect-ratio: var(--qs-board-ratio) !important;
+    max-height: var(--qs-board-max) !important;
+    min-height: var(--qs-board-min) !important;
+}
+
+.qs-board > div {
+    height: 100% !important;
+}
+
+/* Кисть маски рисует себя сама, в теневом корне. Снаружи её цепочка узлов
+   должна просто занять холст целиком — рамку и отступы она ставит свои. */
+.qs-painter {
+    /* Ширина явная: блок Gradio центрируется авто-отступами, и при заданной
+       пропорции его ширина выводилась из высоты — кисть на FHD сжималась до
+       567 px посреди колонки в 1351. */
+    width: 100% !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+}
+
+.qs-painter > div > div {
+    height: 100% !important;
+}
+
+.qs-browse {
+    height: var(--qs-browse-height) !important;
+}
+
+.qs-browse > div {
+    height: 100% !important;
+}
+
+/* --- видео ------------------------------------------------------------------ */
+
+/* Плеер ролика — как холст: пропорция кадра и потолок по окну. Пропорция
+   16:9, а не 5:6 холста: горизонталь — умолчание H3, и вертикальный ролик
+   в 16:9-поле теряет меньше места, чем горизонтальный в портретном. */
+.qs-videoboard {
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    max-height: var(--qs-board-max) !important;
+    min-height: var(--qs-board-min) !important;
+}
+
+.qs-videoboard video {
+    object-fit: contain !important;
+}
+
+/* Входы ролика: кадры и референсы — узкой колонкой рядом с плеером. */
+.qs-videoinputs {
+    flex: 0 0 var(--qs-refs-width) !important;
+    min-width: 180px !important;
+    gap: 6px !important;
+}
+
+.qs-videonote {
+    font-size: 0.85em;
+    opacity: 0.8;
+    margin: 0 !important;
+}
+
+/* Плитки референсов ролика: картинки по две в ряд, видео и звук — во всю
+   ширину колонки. Высота фиксирована и мала: пустая плитка одна на вид, но
+   заполненные копятся, и колонка не должна расти выше плеера в разы. */
+.qs-videorefs {
+    gap: 6px !important;
+}
+
+.qs-videotile,
+.qs-videosource {
+    min-width: 0 !important;
+    /* Надпись «перетащите сюда» в узкой плитке: шрифт Gradio по
+       умолчанию (--text-lg) переполнял её высоту. */
+    --text-lg: 12px;
+    --text-md: 12px;
+    --size-5: 14px;
+}
+
+.qs-videotile [data-testid="audio"],
+.qs-videotile .audio-container {
+    min-height: 0 !important;
+    max-height: 110px !important;
+}
+
+.qs-videotile .image-container,
+.qs-videotile .video-container,
+.qs-videotile [data-testid="image"],
+.qs-videotile [data-testid="video"] {
+    height: 110px !important;
+    min-height: 0 !important;
+}
+
+.qs-videotile img,
+.qs-videotile video {
+    object-fit: contain !important;
+    max-height: 110px !important;
+}
+
+.qs-videosource .video-container,
+.qs-videosource [data-testid="video"] {
+    height: 160px !important;
+    min-height: 0 !important;
+}
+
+/* --- сетка референсов ----------------------------------------------------- */
+
+/* Строка «сетка и результат»: сетка держит свою ширину, поле результата
+   берёт всё остальное. Перенос запрещён — сетка стоит рядом с полем, а не
+   над ним. */
+.qs-resultrow {
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+}
+
+.qs-resultrow > .qs-board {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+}
+
+/* Высота сетки — ровно высота поля результата. `contain: size` обнуляет
+   собственную высоту колонки при расчёте строки, и высоту строки задаёт одно
+   поле (пропорцией и потолком по окну); затем растяжка отдаёт колонке ровно
+   эту высоту. Без него пять рядов ячеек распирали бы строку своим
+   содержимым, и уже поле тянулось бы за сеткой, теряя пропорцию. */
+.qs-refs {
+    flex: 0 0 var(--qs-refs-width) !important;
+    min-width: 0 !important;
+    contain: size !important;
+    align-self: stretch !important;
+    flex-wrap: nowrap !important;
+    /* Зазоры мельче стандартных шестнадцати: их в колонке шесть, и на поле
+       в 400 px (окно 1280×800) они съедали четверть высоты, оставляя
+       ячейкам полоски в тридцать пикселей. */
+    gap: 6px !important;
+}
+
+/* Заголовок и кнопка — по содержимому. Gradio раздаёт детям колонки
+   `flex: 1 0 auto`, и они делили остаток высоты с рядами: заголовку в одну
+   строку доставалась сотня пикселей, ячейкам — по тридцать (замерено). */
+.qs-refs > :not(.qs-refrow) {
+    flex: 0 0 auto !important;
+}
+
+/* Ряды делят высоту колонки поровну — всё, что осталось от заголовка и
+   кнопки. Нулевые базис и минимум — чтобы высоту задавала колонка, а не
+   картинка в ячейке. */
+.qs-refrow {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+}
+
+/* Ячейки ряда делят ширину поровну: базис нулевой, иначе ширину ячейки
+   задавало бы её содержимое. Зазор между картинкой и тегом — маленький:
+   тег подписывает именно эту картинку, и отрыв в стандартные шестнадцать
+   пикселей делал бы его похожим на подпись к нижнему ряду. */
+.qs-refcell {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    gap: 2px !important;
+}
+
+/* Поле картинки занимает высоту ряда за вычетом строки тега. `height: auto`
+   обязателен: Gradio ставит высоту поля изображения инлайном. Форма поля —
+   от ширины сетки (см. --qs-refs-width), близка к квадрату; картинка внутри
+   вписывается целиком при любой. */
+.qs-refslot {
+    height: auto !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+}
+
+.qs-refslot > div {
+    height: 100% !important;
+}
+
+/* Тег под ячейкой — одна строка во всю её ширину. Длиннее ячейки он не
+   бывает (`<image10>` мелким шрифтом короче семидесяти пикселей), а
+   переносить его на две строки значило бы разъехаться рядам ячеек. */
+.qs-reftag {
+    /* По содержимому: остаток высоты ячейки — картинке (см. .qs-refs). */
+    flex: 0 0 auto !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    /* Шрифт — от ширины ячейки: 12 px, пока место есть, мельче на маленьком
+       окне, но не мельче 9 px. На 1280×800 ячейка — 57 px, и при 12 px в неё
+       не влезали ни «<image1>» (около 62 px), ни «тег не нужен» (67 px):
+       замерено по тексту, а не по контейнеру. 16cqi — чтобы «no tag needed»
+       и «<image10>» помещались целиком в ячейку 57 px; что не влезет и тогда,
+       обрезается многоточием, а полный текст остаётся в подсказке. */
+    font-size: clamp(9px, 16cqi, 12px) !important;
+    line-height: 1.3 !important;
+    min-height: 1.3em !important;
+}
+
+.qs-refcell {
+    container-type: inline-size;
+}
+
+.qs-reftag * {
+    font-size: inherit !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+/* Значки «поза» и «эскиз» — поверх нижних углов картинки. Под ячейкой места
+   нет: там строка тега, а ячейка на FHD — около сотни пикселей. Строка
+   значков прозрачна для мыши, кроме самих кнопок: клик мимо них попадает в
+   поле картинки и открывает выбор файла, как и без значков. Отступ снизу —
+   высота строки тега (12 px × 1.3) и зазор. */
+.qs-refcell {
+    position: relative !important;
+}
+
+.qs-reftools {
+    position: absolute !important;
+    left: 4px !important;
+    right: 4px !important;
+    bottom: 22px !important;
+    width: auto !important;
+    min-height: 0 !important;
+    z-index: 3 !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    gap: 0 !important;
+    pointer-events: none !important;
+    background: transparent !important;
+}
+
+.qs-refpose,
+.qs-refsketch {
+    pointer-events: auto !important;
+    flex: 0 0 auto !important;
+    width: 26px !important;
+    min-width: 0 !important;
+    height: 26px !important;
+    padding: 0 !important;
+    font-size: 14px !important;
+    line-height: 1 !important;
+    border-radius: 6px !important;
+}
+
+/* Значок — маска поверх фона цветом значков Gradio (`--block-label-text-color`
+   — им же нарисованы значок загрузки и крестик ячейки; замерено в браузере),
+   и в тёмной теме тоже. Цветные эмодзи первой редакции (оранжевые человечек
+   и карандаш) выбивались из интерфейса, а цвет приглушённого текста
+   (`--body-text-color-subdued`) оказался заметно бледнее соседних значков. */
+.qs-refpose::before,
+.qs-refsketch::before,
+.qs-poseedit::before {
+    content: "";
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin: auto;
+    background-color: var(--block-label-text-color);
+    -webkit-mask: var(--qs-icon) center / contain no-repeat;
+    mask: var(--qs-icon) center / contain no-repeat;
+}
+
+.qs-refpose:hover::before,
+.qs-refsketch:hover::before,
+.qs-poseedit:hover::before {
+    background-color: var(--body-text-color);
+}
+
+.qs-refpose {
+    --qs-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='4.5' r='2.2'/%3E%3Cpath d='M12 7.5v7M5 8.5l7 2.5 7-2.5M12 14.5l-4 7M12 14.5l4 7'/%3E%3C/svg%3E");
+}
+
+.qs-refsketch,
+.qs-poseedit {
+    --qs-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z'/%3E%3Cpath d='M14.5 5.5l3 3'/%3E%3C/svg%3E");
+}
+
+/* --- окна поверх страницы ---------------------------------------------------- */
+
+/* Колонка на весь экран с затемнением. Видимостью управляет Gradio (скрытую
+   колонку он не рисует вовсе), поэтому `display` здесь без `!important`:
+   правило не должно спорить с его скрытием. */
+.qs-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1000 !important;
+    margin: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    padding: 3vh 3vw !important;
+    background: rgba(15, 23, 42, 0.55) !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.qs-modalbox {
+    flex: 0 0 auto !important;
+    width: min(1400px, 94vw) !important;
+    max-height: 94vh !important;
+    overflow: auto !important;
+    padding: 16px !important;
+    border-radius: 12px !important;
+    background: var(--background-fill-primary) !important;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Шире обычной: у кисти эскиза на панели ещё свой цвет и непрозрачность, и в
+   1100 px панель переносилась на вторую строку. */
+.qs-sketchbox {
+    width: min(1240px, 94vw) !important;
+}
+
+.qs-modaltitle * {
+    margin: 0 !important;
+}
+
+/* Строка сообщения держит высоту и пустой: иначе появление текста сдвигало
+   бы кнопки под курсором. */
+.qs-modalmessage {
+    min-height: 1.5em !important;
+}
+
+/* Карандаш на плитке позы — правка имени и обложки. Ставит его скрипт
+   (reference_tools.POSE_EDIT_JS): внутрь галереи Gradio кнопку не вложить.
+   Значок — тот же карандаш, что у эскиза, и того же цвета. */
+.qs-poseedit {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 2;
+    display: flex;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--background-fill-primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    opacity: 0.9;
+    cursor: pointer;
+}
+
+.qs-poseedit:hover {
+    opacity: 1;
+}
+
+/* Плитки поз — список, высота от окна, как у галереи. */
+.qs-posegrid {
+    height: min(62vh, 760px) !important;
+}
+
+.qs-posegrid > div {
+    height: 100% !important;
+}
+
+.qs-posephoto {
+    height: 280px !important;
+}
+
+.qs-posecover {
+    height: 260px !important;
+}
+
+/* Холст эскиза: та же кисть, что на вкладке правки, — её узлам нужно
+   занять карточку целиком (см. .qs-painter). */
+.qs-sketch {
+    width: 100% !important;
+    height: min(68vh, 860px) !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+}
+
+.qs-sketch > div,
+.qs-sketch > div > div {
+    height: 100% !important;
+}
+
+/* --- два холста вкладки правки -------------------------------------------- */
+
+/* Правка — это сравнение «было и стало»: рядом их видно разом. Но только
+   там, где обоим хватает ширины, иначе сравнивать нечего — две узкие
+   полоски. Ниже порога результат уезжает под редактор и занимает меньше
+   высоты: иначе до строки промта пришлось бы прокручивать. */
+.qs-boards {
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+}
+
+.qs-boards > * {
+    min-width: 0 !important;
+    flex: 1 1 0 !important;
+}
+
+/* Слева от кисти стоит сетка референсов. Колонке кисти — базис шириной с
+   сетку, и остаток строки делится поровну: сама кисть выходит ровно шире
+   результата на ноль, то есть того же размера и той же высоты. Без этого
+   сетка отнимала ширину у кисти, кисть становилась заметно ниже результата
+   (видно на снимке для README), а её панель инструментов переносилась.
+   Только в раскладке «рядом»: в столбец строка растворяется
+   (display: contents), и базис считался бы по высоте. */
+@media (min-width: 2001px) {
+    .qs-boards > .qs-slot-editor {
+        flex-basis: calc(var(--qs-refs-width) + var(--layout-gap, 16px)) !important;
+    }
+}
+
+/* Порог 2000 px выбран замером, а не расчётом. Кадр 1888×1280 в редакторе:
+
+       окно   рядом            друг под другом
+       1920   32 % (668 px)    48 % (1351 px)
+       2560   48 % (975 px)    — (рядом уже просторно)
+
+   То есть до двух тысяч «рядом» обходится дороже, чем стоит: сравнивать
+   удобно, но править кистью в трети масштаба — нет. Переменной порог быть
+   не может: `@media` их не понимает. */
+@media (max-width: 2000px) {
+    .qs-boards { flex-direction: column !important; }
+
+    /* Порядок в столбец: кисть, промт, действия, результат. Строка двух
+       холстов растворяется в своей колонке (display: contents), и её дети
+       встают в один ряд с промтом — только так им можно задать общий
+       порядок. Без этого на FHD «Применить правку» уезжала за нижний край:
+       под кистью стоял результат, а промт — ещё ниже. */
+    .qs-boards { display: contents !important; }
+    /* В столбце высота строки «сетка + кисть» задаётся явно. Иначе она
+       выводилась по кругу — высота кисти из её ширины (пропорция), ширина
+       из колонки, высота колонки из кисти, — и браузер разрывал круг
+       заниженным значением: на окне 1920×1500 колонка выходила 800 px при
+       кисти в 1100, и кисть с сеткой уезжали под строку промта (снимок для
+       README). Высота — та же пропорция 5:6 от ширины, оставшейся кисти
+       (окно минус панель, отступы и сетка), в пределах потолка по окну. */
+    .qs-slot-editor, .qs-slot-result { flex: 0 0 auto !important; }
+    .qs-slot-editor > .qs-resultrow {
+        flex: 0 0 auto !important;
+        height: clamp(
+            var(--qs-board-min),
+            calc((100vw - var(--qs-side-width) - 160px - var(--qs-refs-width)) * 6 / 5),
+            var(--qs-board-max)
+        ) !important;
+    }
+    .qs-slot-editor { order: 1 !important; }
+    .qs-slot-prompt { order: 2 !important; }
+    .qs-slot-actions { order: 3 !important; }
+    .qs-slot-result { order: 4 !important; }
+
+    .qs-preview.qs-board {
+        aspect-ratio: auto !important;
+        height: clamp(12rem, 32vh, 26rem) !important;
+        max-height: clamp(12rem, 32vh, 26rem) !important;
+        min-height: 12rem !important;
+    }
+}
+
+/* Строка о файле LoRA под ячейкой — мелко и без отступов: ячеек пять, и
+   колонка не должна вытягиваться вдвое. */
+.qs-loranote {
+    font-size: 0.85em !important;
+    min-height: 0 !important;
+}
+
+/* Карточка выбранной картинки: промт бывает длинным, и карточка обязана
+   прокручиваться сама, а не растягивать панель на весь экран. */
+.qs-card {
+    max-height: calc(100vh - 22rem) !important;
+    overflow-y: auto !important;
+    overflow-wrap: anywhere !important;
+}
+
+/* Таблица параметров — пары «имя: значение». Строка заголовка нужна только
+   синтаксису Markdown; пустой она рисовалась бы лишней рамкой над карточкой. */
+.qs-card thead { display: none !important; }
+
+/* --- строки и формы -------------------------------------------------------- */
+
+/* Варианты столбцом: каждый на всю ширину. Обёртка вариантов у Gradio —
+   flex с переносом, и полная ширина у варианта (элемент label, не класс
+   Gradio) ставит их друг под другом. */
+.qs-choices label {
+    flex: 1 1 100% !important;
+}
+
+/* Варианты в столбик — плотнее штатного: девять пресетов качества с
+   отступами Gradio занимали около пятисот пикселей, и на окне 1366×768
+   строка состояния под ними уходила за нижний край. */
+.qs-choices label {
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+}
+
+/* Строка промта с кнопками: на узком окне кнопки уезжают под поле ввода,
+   вместо того чтобы отгрызать у него ширину. */
+@media (max-width: 720px) {
+    .qs-bar { flex-direction: column !important; }
+    .qs-bar > * { width: 100% !important; min-width: 0 !important; }
+}
+
+/* Сохранённые промты: поле и малые кнопки по его нижнему краю, а не в рост
+   блока — строка под промтом не должна быть выше самого промта. */
+.qs-library {
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+}
+
+/* Подпись — по содержимому, в одну строку и без отступов абзаца. */
+.qs-librarylabel {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+}
+
+.qs-librarylabel * {
+    margin: 0 !important;
+}
+
+.qs-libraryfield {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+}
+
+/* На телефоне подпись и поле — в первую строку, кнопки — поровну во вторую. */
+@media (max-width: 720px) {
+    .qs-library { flex-wrap: wrap !important; }
+    .qs-libraryfield { flex: 1 1 60% !important; }
+    .qs-library > button { flex: 1 1 40% !important; min-width: 0 !important; }
+}
+
+/* Телефон: сетка референсов — над холстом, а не рядом. Рядом при ширине
+   430 px оставалось по сотне пикселей и сетке, и холсту: ячейки сжимались
+   в полоски, где значок загрузки налезал на кнопки позы и эскиза, а кисть
+   правки показывала кадр в масштабе 2 % и вылезала за край колонки.
+   Пары ячеек встают по две в строку (ячейка около девяноста пикселей),
+   заголовок и кнопка — каждый на свою строку. */
+@media (max-width: 720px) {
+    .qs-resultrow {
+        flex-direction: column !important;
+    }
+    .qs-slot-editor > .qs-resultrow {
+        height: auto !important;
+    }
+    .qs-refs {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        contain: none !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+    }
+    .qs-refs > :not(.qs-refrow) {
+        flex: 1 1 100% !important;
+    }
+    .qs-refrow {
+        flex: 0 0 calc(50% - 3px) !important;
+        aspect-ratio: 2 / 1.25 !important;
+    }
+    .qs-resultrow > .qs-board {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+    }
+}
+
+/* Галерея на узком окне. Gradio строит её сетку из колонок не уже 100 px
+   (`minmax(100px, 1fr)`) в числе, которое выбирает сам, и на телефоне
+   четыре колонки не влезали в 315 px — последняя обрезалась краем.
+   Число колонок — переменная, которую Gradio ставит в атрибут style сетки;
+   правило с `!important` его перекрывает. Селектор по атрибуту, а не по
+   классу Gradio: имена классов меняются от версии к версии. */
+@media (max-width: 560px) {
+    .qs-browse [style*="--grid-cols"] { --grid-cols: 2 !important; }
+}
+
+@media (min-width: 561px) and (max-width: 800px) {
+    .qs-browse [style*="--grid-cols"] { --grid-cols: 3 !important; }
+}
+
+/* Полоса состояния не должна разрастаться от длинного сообщения: тексты про
+   шов и про урезанный масштаб длинные, и без ограничения панель прыгала бы
+   по высоте на каждой генерации. */
+.qs-status textarea {
+    max-height: 7.5rem !important;
+    overflow-y: auto !important;
+}
+
+/* Вкладка настроек — форма, а не холст: растягивать её некуда. Строка ввода
+   шириной в три тысячи пикселей не читается, а выглядит как недосмотр. */
+.qs-form {
+    flex: 0 0 520px !important;
+    min-width: 0 !important;
+}
+
+.qs-text {
+    flex: 1 1 0 !important;
+    max-width: 1400px !important;
+    min-width: 0 !important;
+}
+
+/* Поле системного промта тянется по окну, а не стоит на восемнадцати
+   строках: на большом мониторе под ним оставалась половина экрана пустой,
+   а правят в нём абзацы, которые целиком на виду читать легче. */
+.qs-longtext textarea {
+    height: clamp(12rem, calc(100vh - 32rem), 70rem) !important;
+    max-height: none !important;
+}
+
+/* Перевод HEIC, RAW и др. в PNG (ui/image_import.js): строка внизу экрана,
+   пока сервер переводит файл, и сообщение, если не смог. */
+.fq-import-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    transform: translateX(-50%);
+    z-index: 10000;
+    max-width: min(40rem, calc(100vw - 2rem));
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius-lg);
+    background: var(--background-fill-primary);
+    color: var(--body-text-color);
+    border: 1px solid var(--border-color-primary);
+    box-shadow: var(--shadow-drop-lg);
+    font-size: var(--text-md);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.fq-import-toast[data-visible="true"] {
+    opacity: 1;
+}
+
+.fq-import-toast[data-error="true"] {
+    border-color: var(--error-border-color, #ef4444);
+    color: var(--error-text-color, #ef4444);
+}
