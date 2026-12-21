@@ -135,6 +135,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--lang", choices=("en", "ru"), default="en", help="interface language")
     parser.add_argument("--preset", choices=PRESET_NAMES, default="MiddleQuality", help="quality preset")
     parser.add_argument("--verbose", action="store_true", help="verbose logging")
+    parser.add_argument("--model-dir", type=Path, default=MODEL_DIR,
+                        help="local compatible Qwen Image 2.1 Diffusers model directory")
     parser.add_argument(
         "--lora-dir", type=Path, default=LORA_DIR,
         help="folder with LoRA files (*.safetensors), for example the ComfyUI loras folder",
@@ -256,6 +258,7 @@ def parse_args(argv: list[str] | None = None) -> AppConfig:
         preset=args.preset,
         verbose=args.verbose,
         open_browser=args.open_browser,
+        model_dir=args.model_dir.resolve(),
         lora_dir=args.lora_dir,
         api=args.api,
         username=args.username or None,

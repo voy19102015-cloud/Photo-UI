@@ -9,7 +9,7 @@ from pathlib import Path
 from . import config, logging_setup
 
 
-def selftest() -> int:
+def selftest(model_dir: Path = config.MODEL_DIR) -> int:
     """Проверяет всё, без чего оболочка не запустится, и печатает отчёт.
 
     Возвращает код возврата процесса: ноль, если готово к работе.
@@ -41,9 +41,9 @@ def selftest() -> int:
 
         print(f"[ok ] diffusers {diffusers.__version__}, QwenImage21Pipeline found")
 
-    index = config.MODEL_DIR / "model_index.json"
+    index = model_dir / "model_index.json"
     if index.is_file():
-        print(f"[ok ] model weights: {config.MODEL_DIR}")
+        print(f"[ok ] model weights: {model_dir}")
     else:
         problems.append(f"{index} not found")
         print(f"[no ] model weights not found: {index}")
@@ -55,7 +55,7 @@ def selftest() -> int:
 
     chosen = settings.load()
     vram = hardware.vram_gib()
-    plan = plan_module.resolve(chosen, vram_gib=vram)
+    plan = plan_module.resolve(chosen, model_dir=model_dir, vram_gib=vram)
     print(f"[ok ] memory profile: {plan.profile} (setting: {chosen.memory_profile})")
     title = settings.PRECISION_INFO[chosen.precision].title
     if plan.int8_file is not None or plan.gguf_file is not None:
@@ -292,7 +292,7 @@ def main(argv: list[str] | None = None) -> int:
         return setup_performance()
 
     if args.selftest:
-        return selftest()
+        return selftest(args.model_dir.resolve())
 
     if args.prompt:
         return generate_once(args)
