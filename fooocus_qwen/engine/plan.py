@@ -100,7 +100,8 @@ class WeightsPlan:
     @property
     def text_encoder_dir(self) -> Path | None:
         """Сжатый энкодер профиля «low» или ``None`` — bf16 из каталога модели."""
-        return config.TE_INT8_DIR if self.low else None
+        return (config.TE_INT8_DIR if self.model_dir.resolve() == config.MODEL_DIR.resolve()
+                else self.model_dir / ".studio-te-int8") if self.low else None
 
     @property
     def official_turbo_variant(self) -> str | None:
@@ -134,7 +135,7 @@ class WeightsPlan:
             return True
         from . import text_encoder
 
-        return text_encoder.is_current(config.TE_INT8_DIR, self.text_encoder_source)
+        return text_encoder.is_current(self.text_encoder_dir, self.text_encoder_source)
 
     def needs_text_encoder_shards(self) -> bool:
         """Нужны ли bf16-шарды энкодера (16.3 ГБ): нет, если INT8-копия уже собрана."""
@@ -212,7 +213,7 @@ class WeightsPlan:
         from . import text_encoder
 
         kwargs = {"out": out} if out is not None else {}
-        return text_encoder.ensure(self.text_encoder_source, config.TE_INT8_DIR, **kwargs)
+        return text_encoder.ensure(self.text_encoder_source, self.text_encoder_dir, **kwargs)
 
 
 def resolve(
