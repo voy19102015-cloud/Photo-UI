@@ -190,7 +190,15 @@ class WeightsPlan:
         INT8-копия уже собрана.
         """
         if self.model_dir.resolve() != config.MODEL_DIR.resolve():
+            # The bundled downloader knows only its own layout. Check custom
+            # checkpoints without silently downloading unrelated weights.
             missing = self.missing_transformer()
+            for component in ("transformer", "text_encoder"):
+                folder = self.model_dir / component
+                if not (folder / "config.json").is_file():
+                    missing.append(f"{component}/config.json")
+                if not any(folder.glob("*.safetensors")):
+                    missing.append(f"{component}/*.safetensors")
             if missing:
                 raise PackageInstallError("Custom model is incomplete: " + str(missing[0]))
             return False
