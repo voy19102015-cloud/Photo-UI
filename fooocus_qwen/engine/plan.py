@@ -231,4 +231,7 @@ def resolve(
 
         vram_gib = hardware.vram_gib()
     profile = settings_module.resolve_profile(chosen.memory_profile, vram_gib)
+    # Custom checkpoints use their own complete weights, not bundled quantization.
+    if model_dir is not None and Path(model_dir).resolve() != config.MODEL_DIR.resolve():
+        return WeightsPlan(settings_module.PRECISION_BF16, settings_module.MEMORY_HIGH, Path(model_dir))
     return WeightsPlan(chosen.precision, profile, Path(model_dir or config.MODEL_DIR))
