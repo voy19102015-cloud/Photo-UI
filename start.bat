@@ -6,7 +6,7 @@ if not exist ".venv\Scripts\python.exe" (
  pause
  exit /b 1
 )
-".venv\Scripts\python.exe" -m fooocus_qwen --open-browser --lang ru --host 127.0.0.1 --no-pin-memory --no-preload %*
+".venv\Scripts\python.exe" -m fooocus_qwen --open-browser --lang ru --host 127.0.0.1 --model-dir "%~dp0Qwen-Image-2.1" --no-pin-memory --no-preload %*
 if errorlevel 1 (
  echo Launch failed. See the error above.
  pause
