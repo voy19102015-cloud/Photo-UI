@@ -148,7 +148,7 @@ def generate_once(args) -> int:
     from .storage import gallery
     from .ui.state import Studio
 
-    studio = Studio(config.AppConfig(pin_memory=args.pin_memory, preset=args.preset, lang="en"))
+    studio = Studio(config.AppConfig(pin_memory=args.pin_memory, preset=args.preset, lang="en", model_dir=args.model_dir.resolve(), lora_dir=args.lora_dir.resolve(), preload=args.preload))
     preset = presets.get(args.preset)
     failure = studio.weights_for(preset, "en")
     if failure:
