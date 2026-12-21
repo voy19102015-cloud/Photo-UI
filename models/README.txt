@@ -1,6 +1,7 @@
-LOCAL MODELS
-Create a subfolder per model, e.g. models/my-model/.
-Place the complete compatible Qwen Image 2.1 Diffusers model there, including model_index.json and all component folders.
-Run start.bat and select the model from the list. The bundled model remains available as option 0.
-Not every Hugging Face model is compatible. Single .safetensors checkpoints, GGUF files and LoRA adapters are not full Diffusers pipelines. Put compatible LoRA adapters in loras/ instead.
-See WINDOWS_16GB.md for installation and limitations.
+# Сторонние модели
+1. Скачай полную совместимую модель Qwen Image 2.1 в формате Diffusers с Hugging Face.
+2. Создай папку models/имя-модели/ и распакуй туда файлы. Внутри должны быть model_index.json и папки компонентов (transformer, text_encoder, vae, scheduler и другие).
+3. Запусти start.bat и выбери номер модели в консоли. 0 — штатная модель.
+4. Для сторонней модели сначала используй обычный пресет MiddleQuality, не Turbo. Полные веса могут не поместиться в 16 ГБ видеопамяти.
+5. Совместимые LoRA кладутся в loras/. Один файл safetensors или GGUF не является полной моделью. Другие архитектуры автоматически не поддерживаются.
+Подробности: WINDOWS_16GB.md. Проверка наличия model_index.json не гарантирует совместимость.
