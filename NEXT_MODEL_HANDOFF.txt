@@ -157,10 +157,18 @@ Other follow-up fixes already on main:
 - c4db9399... — fixed the BAT Python 3.13 fallback by removing a partially created .venv before retrying.
 - aeadec8226... — fixed CI basetemp parent-directory creation; CI is green.
 
-Known latest main HEAD at the time this note was updated:
+Known earlier main HEAD before the UI rename and storage audit:
 aeadec8226d904a3aa1b84bf9e1e51e7f6cca0a0
 
 Always verify current main HEAD and workflow status before relying on these values.
+
+
+Additional final verification after the UI rename:
+- UI default language assertion was added to tests/test_model_storage_paths.py.
+- The Settings-tab description now names the recognized families precisely, including Kandinsky V2.2.
+- Latest code commit: c07d8c04fbaae433b3e0c6aa4f539cac3d69833a
+- Successful CI run for that commit: https://github.com/voy19102015-cloud/test-/actions/runs/50994191702
+- Both Python 3.12 and 3.13 jobs passed compileall and all selected test modules.
 
 ## Recommended next engineering tasks
 
