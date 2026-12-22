@@ -162,7 +162,7 @@ def build(cfg: config.AppConfig, return_studio: bool = False):
             )
 
             video_tab = localizer.bind(
-                gr.Tab(pick("tab_video", cfg.lang), id=layout.TAB_VIDEO),
+                gr.Tab(pick("tab_video", cfg.lang), id=layout.TAB_VIDEO, visible=False),
                 label=T["tab_video"],
             )
             with video_tab:
