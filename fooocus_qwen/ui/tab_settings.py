@@ -296,73 +296,141 @@ def build(studio, localizer: Localizer, language=None) -> dict:
                 gr.Button(pick("refresh", lang)), value=("Обновить", "Refresh")
             )
 
-    # Каталог моделей Hugging Face. Никаких сетевых запросов при открытии
-    # вкладки: загрузка начинается только по отдельному нажатию Download.
-    with gr.Accordion("Hugging Face — локальные модели", open=False):
-        gr.Markdown(
-            "Модели хранятся отдельно от Qwen: `models/huggingface`. "
-            "Выбор/сканирование не скачивает веса. Загрузка запускается только кнопкой ниже. "
-            "Поддерживаются Diffusers-пайплайны; обычные single-file checkpoints и произвольные "
-            "репозитории без model_index.json пока не принимаются."
+    # External Hugging Face models. The copy is stored separately from
+    # native Qwen weights and is downloaded only after an explicit click.
+    hf_accordion = localizer.bind(
+        gr.Accordion("Сторонние модели Hugging Face" if lang == "ru" else "External Hugging Face models", open=False),
+        label=("Сторонние модели Hugging Face", "External Hugging Face models"),
+    )
+    with hf_accordion:
+        hf_description = localizer.bind(
+            gr.Markdown(
+                "Здесь можно вручную скачать совместимую модель с Hugging Face. Файлы сторонних моделей "
+                "хранятся отдельно от Qwen в папке `models/huggingface`. Просмотр списка и выбор модели "
+                "не запускают загрузку. Поддерживаются только Diffusers text-to-image пайплайны с "
+                "`model_index.json`; произвольные репозитории и одиночные checkpoint-файлы не подходят.",
+            ),
+            value=(
+                "Здесь можно вручную скачать совместимую модель с Hugging Face. Файлы сторонних моделей "
+                "хранятся отдельно от Qwen в папке `models/huggingface`. Просмотр списка и выбор модели "
+                "не запускают загрузку. Поддерживаются только Diffusers text-to-image пайплайны с "
+                "`model_index.json`; произвольные репозитории и одиночные checkpoint-файлы не подходят.",
+                "Manually download compatible Hugging Face models here. External model files are stored "
+                "separately from Qwen in `models/huggingface`. Browsing and selecting models never starts "
+                "a download. Only Diffusers text-to-image pipelines with `model_index.json` are supported; "
+                "arbitrary repositories and single-file checkpoints are not compatible.",
+            ),
         )
-        gr.Textbox(value=str(config.HF_MODELS_DIR), label="Папка моделей", interactive=False)
-        hf_repo = gr.Textbox(label="Hugging Face repo ID", placeholder="black-forest-labs/FLUX.1-schnell")
-        hf_token = gr.Textbox(label="HF token (для gated-моделей, необязательно)", type="password")
+        hf_path = localizer.bind(
+            gr.Textbox(value=str(config.HF_MODELS_DIR), label="Папка моделей" if lang == "ru" else "Model folder", interactive=False),
+            label=("Папка сторонних моделей", "External models folder"),
+        )
+        hf_repo = localizer.bind(
+            gr.Textbox(label="ID репозитория Hugging Face", placeholder="black-forest-labs/FLUX.1-schnell"),
+            label=("ID репозитория Hugging Face", "Hugging Face repository ID"),
+            placeholder=("например, black-forest-labs/FLUX.1-schnell", "e.g. black-forest-labs/FLUX.1-schnell"),
+        )
+        hf_token = localizer.bind(
+            gr.Textbox(label="Токен HF (необязательно)", type="password"),
+            label=("Токен HF (для закрытых моделей, необязательно)", "HF token (for gated models, optional)"),
+        )
         with gr.Row():
-            hf_download = gr.Button("Скачать выбранную модель", variant="primary")
-            hf_refresh = gr.Button("Обновить список локальных моделей")
-        hf_local = gr.Dropdown(label="Модели на диске", choices=[], interactive=True)
+            hf_download = localizer.bind(
+                gr.Button("Скачать модель" if lang == "ru" else "Download model", variant="primary"),
+                value=("Скачать модель", "Download model"),
+            )
+            hf_refresh = localizer.bind(
+                gr.Button("Обновить список" if lang == "ru" else "Refresh list"),
+                value=("Обновить список", "Refresh list"),
+            )
+        hf_local = localizer.bind(
+            gr.Dropdown(label="Загруженные модели" if lang == "ru" else "Downloaded models", choices=[], interactive=True),
+            label=("Загруженные модели", "Downloaded models"),
+        )
         with gr.Row():
-            hf_activate = gr.Button("Использовать выбранную модель", variant="primary")
-            hf_native = gr.Button("Вернуться к Qwen")
-        hf_status = gr.Textbox(label="Статус моделей", interactive=False, lines=3)
-        gr.Markdown(
-            "Внешние модели работают в режиме текст-в-картинку. Референсы, маски, правка, LoRA и "
-            "специальные пресеты Qwen доступны только при возврате к штатной модели Qwen. "
-            "При выборе внешней модели веса читаются только с диска; сетевые загрузки отключены."
+            hf_activate = localizer.bind(
+                gr.Button("Активировать модель" if lang == "ru" else "Activate model", variant="primary"),
+                value=("Активировать модель", "Activate model"),
+            )
+            hf_native = localizer.bind(
+                gr.Button("Вернуться к Qwen" if lang == "ru" else "Switch back to Qwen"),
+                value=("Вернуться к Qwen", "Switch back to Qwen"),
+            )
+        hf_status = localizer.bind(
+            gr.Textbox(label="Состояние сторонних моделей" if lang == "ru" else "External model status", interactive=False, lines=3),
+            label=("Состояние сторонних моделей", "External model status"),
+        )
+        hf_limits = localizer.bind(
+            gr.Markdown(
+                "Ограничения: сторонние модели работают только в режиме «Текст → изображение». "
+                "Референсы, маски, редактирование, LoRA и специальные пресеты доступны в штатной Qwen. "
+                "При активации веса читаются только с диска — автоматической загрузки из сети нет.",
+            ),
+            value=(
+                "Ограничения: сторонние модели работают только в режиме «Текст → изображение». "
+                "Референсы, маски, редактирование, LoRA и специальные пресеты доступны в штатной Qwen. "
+                "При активации веса читаются только с диска — автоматической загрузки из сети нет.",
+                "Limitations: external models support text-to-image only. References, masks, editing, LoRA "
+                "and Qwen-specific presets remain available with native Qwen. Activation reads local files "
+                "only; it never downloads missing weights from the network.",
+            ),
         )
 
-    def refresh_hf_models():
+    def hf_choices():
         models = hf_models.local_models(config.HF_MODELS_DIR)
         choices = [(f"{item.family} — {item.path.name} ({item.pipeline})", str(item.path)) for item in models]
         active = hf_models.selected_model(config.HF_SELECTION_FILE)
         active_path = str(active.path) if active else None
         value = active_path if active_path and any(path == active_path for _, path in choices) else (choices[0][1] if choices else None)
-        return gr.update(choices=choices, value=value), (
-            f"Найдено моделей: {len(models)}" if models else "Папка пока пуста или нет полных Diffusers-моделей."
-        )
+        return models, choices, value
 
-    def download_hf_model(repo_id, token):
+    def refresh_hf_models(current_lang):
+        models, choices, value = hf_choices()
+        if models:
+            message = (f"Найдено моделей: {len(models)}", f"Found models: {len(models)}")[0 if current_lang == "ru" else 1]
+        else:
+            message = (
+                "Подходящих моделей пока нет. Скачайте совместимую Diffusers-модель вручную.",
+                "No compatible models found yet. Download a supported Diffusers model manually.",
+            )[0 if current_lang == "ru" else 1]
+        return gr.update(choices=choices, value=value), message
+
+    def download_hf_model(repo_id, token_value, current_lang):
         try:
-            path = hf_models.download_model(repo_id, config.HF_MODELS_DIR, token)
-            models = hf_models.local_models(config.HF_MODELS_DIR)
-            choices = [(f"{item.family} — {item.path.name} ({item.pipeline})", str(item.path)) for item in models]
-            return gr.update(choices=choices, value=str(path)), f"Модель загружена и проверена: {path}"
-        except Exception as error:  # noqa: BLE001 — сетевые/HF ошибки показываем в UI
-            models = hf_models.local_models(config.HF_MODELS_DIR)
-            choices = [(f"{item.family} — {item.path.name} ({item.pipeline})", str(item.path)) for item in models]
-            return gr.update(choices=choices), f"Ошибка загрузки/проверки: {error}"
+            path = hf_models.download_model(repo_id, config.HF_MODELS_DIR, token_value)
+            _, choices, _ = hf_choices()
+            message = (f"Модель скачана и проверена: {path}", f"Model downloaded and verified: {path}")[0 if current_lang == "ru" else 1]
+            return gr.update(choices=choices, value=str(path)), message
+        except Exception as error:  # noqa: BLE001 — network/HF errors are shown in the UI
+            _, choices, _ = hf_choices()
+            prefix = ("Не удалось скачать или проверить модель", "Could not download or validate the model")[0 if current_lang == "ru" else 1]
+            return gr.update(choices=choices), f"{prefix}: {error}"
 
-    def activate_hf_model(path):
+    def activate_hf_model(path, current_lang):
         try:
             if not path:
-                return "Сначала выберите локальную модель."
+                return ("Сначала выберите загруженную модель.", "Select a downloaded model first.")[0 if current_lang == "ru" else 1]
             studio.select_hf_model(path)
-            return f"Активна модель: {path}. Генерация поддерживается в режиме текст-в-картинку."
-        except Exception as error:  # noqa: BLE001 — ошибка модели видна в браузере
-            return f"Не удалось активировать модель: {error}"
+            return (
+                f"Активна модель: {path}. Доступна генерация «Текст → изображение».",
+                f"Active model: {path}. Text-to-image generation is available.",
+            )[0 if current_lang == "ru" else 1]
+        except Exception as error:  # noqa: BLE001 — model errors are visible in the browser
+            prefix = ("Не удалось активировать модель", "Could not activate model")[0 if current_lang == "ru" else 1]
+            return f"{prefix}: {error}"
 
-    def activate_native_qwen():
+    def activate_native_qwen(current_lang):
         try:
             studio.select_hf_model(None)
-            return "Активна штатная модель Qwen."
+            return ("Активна штатная модель Qwen.", "Native Qwen is active.")[0 if current_lang == "ru" else 1]
         except Exception as error:  # noqa: BLE001
-            return f"Не удалось переключиться на Qwen: {error}"
+            prefix = ("Не удалось переключиться на Qwen", "Could not switch to Qwen")[0 if current_lang == "ru" else 1]
+            return f"{prefix}: {error}"
 
-    hf_refresh.click(refresh_hf_models, outputs=[hf_local, hf_status])
-    hf_download.click(download_hf_model, inputs=[hf_repo, hf_token], outputs=[hf_local, hf_status])
-    hf_activate.click(activate_hf_model, inputs=[hf_local], outputs=[hf_status])
-    hf_native.click(activate_native_qwen, outputs=[hf_status])
+    hf_refresh.click(refresh_hf_models, inputs=[language], outputs=[hf_local, hf_status])
+    hf_download.click(download_hf_model, inputs=[hf_repo, hf_token, language], outputs=[hf_local, hf_status])
+    hf_activate.click(activate_hf_model, inputs=[hf_local, language], outputs=[hf_status])
+    hf_native.click(activate_native_qwen, inputs=[language], outputs=[hf_status])
 
     def store_endpoint(address_text, token_text, lang):
         address_text = (address_text or "").strip()
