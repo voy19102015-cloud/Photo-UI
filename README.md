@@ -311,7 +311,7 @@ Arguments are passed through to the application:
 | Flag | Meaning |
 |---|---|
 | `--host`, `--port` | listen address (default `0.0.0.0:7865`) |
-| `--lang en\|ru` | interface language at start (default `en`; switch any time with the EN/RU button) |
+| `--lang en\|ru` | interface language at start (default `ru`; switch any time with the RU/EN button) |
 | `--preset LowQuality\|MiddleQuality\|MaxQuality\|Turbo\|TurboDraft\|Turbo4\|QwenTurbo\|QwenTurboHD\|QwenTurbo2K` | default quality preset |
 | `--lora-dir PATH` | folder with LoRA files (default `loras/`; point it at your ComfyUI loras folder) |
 | `--no-open-browser` | don't open the browser |
