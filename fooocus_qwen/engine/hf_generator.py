@@ -33,7 +33,7 @@ class HuggingFaceGenerator:
         from diffusers import DiffusionPipeline
 
         dtype = torch.float16
-        pipe = DiffusionPipeline.from_pretrained(str(model_path), torch_dtype=dtype)
+        pipe = DiffusionPipeline.from_pretrained(str(model_path), torch_dtype=dtype, local_files_only=True)
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA is required for local Hugging Face image generation.")
         pipe.to("cuda")
