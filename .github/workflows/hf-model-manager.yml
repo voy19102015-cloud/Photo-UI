@@ -1,0 +1,21 @@
+name: HF model manager tests
+
+on:
+  push:
+    branches: [main, "feature/hf-model-browser-manager"]
+  pull_request:
+
+jobs:
+  hf-model-manager:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install --upgrade pip pytest
+      - run: python -m pytest -q tests/test_hf_models.py
