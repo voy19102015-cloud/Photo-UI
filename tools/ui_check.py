@@ -152,6 +152,10 @@ def prepare_studio(studio, fake, video) -> None:
     """Подмены перед подъёмом сервера: генератор картинок и видеодвижок."""
     from fooocus_qwen.video.engine import EngineStatus
 
+    # The generation status reports the active family; give the fake a harmless
+    # name so browser checks exercise the complete successful response path.
+    fake.family = "UI check"
+    studio.translate_prompt = lambda prompt: f"translated: {prompt}"
     studio._generator = fake
     studio._video = video
     studio.video_status = lambda: EngineStatus(True, True)
@@ -361,6 +365,34 @@ def mask_at(mask: Image.Image, fx: float, fy: float) -> int:
     array = np.asarray(mask.convert("L"))
     h, w = array.shape
     return int(array[min(int(fy * h), h - 1), min(int(fx * w), w - 1)])
+
+
+def scenario_prompt_translation(browser, url, report: Report, fake: FakeGenerator) -> None:
+    """The optional translation checkbox changes only the prompt sent to the generator."""
+    print("prompt translation:")
+    page, errors = fresh_page(browser, url)
+    open_tab(page, TAB_GENERATE)
+    prompt = visible_input(page, "Prompt")
+    translate = visible_input(page, "Translate prompt to English")
+    source = "Нарисуй красный дом у синего озера"
+    prompt.fill(source)
+
+    before = len(fake.requests)
+    click_text(page, "Generate")
+    direct_request = fake.wait(before + 1)
+    report.check(direct_request.prompt == source,
+                 "unchecked: the original prompt reaches the generator unchanged")
+
+    translate.check()
+    before = len(fake.requests)
+    click_text(page, "Generate")
+    translated_request = fake.wait(before + 1)
+    report.check(translated_request.prompt == f"translated: {source}",
+                 "checked: the translated text reaches the generator")
+    report.check(prompt.input_value() == source,
+                 "translation does not overwrite the user's prompt field")
+    report.check(not errors, "no page errors" + (f": {errors[:2]}" if errors else ""))
+    page.close()
 
 
 def scenario_painter(browser, url, report: Report, fake: FakeGenerator, samples: Path) -> None:
@@ -2044,7 +2076,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Browser check of the interface")
     parser.add_argument("--port", type=int, default=7899)
     parser.add_argument("--only", nargs="*", default=None,
-                        help="layout language painter annotation outpaint latency paste gallery send references tools viewer sketch poses performance secret formats prompts compact video")
+                        help="layout language prompt-translation painter annotation outpaint latency paste gallery send references tools viewer sketch poses performance secret formats prompts compact video")
     args = parser.parse_args()
 
     from playwright.sync_api import sync_playwright
@@ -2098,6 +2130,7 @@ def main() -> int:
     scenarios = {
         "layout": lambda b, r: scenario_layout(b, url, r),
         "language": lambda b, r: scenario_language(b, url, r),
+        "prompt-translation": lambda b, r: scenario_prompt_translation(b, url, r, fake),
         "painter": lambda b, r: scenario_painter(b, url, r, fake, samples),
         "annotation": lambda b, r: scenario_annotation(b, url, r, fake, samples),
         "outpaint": lambda b, r: scenario_outpaint(b, url, r, fake, samples),
