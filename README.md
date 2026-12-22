@@ -106,9 +106,9 @@ Supported pipeline classes include Qwen Image, FLUX.1, Stable Diffusion 1.x/2.x,
 
 ### Your own LoRAs
 
-Compatible LoRA files for the native Qwen model can be placed in `loras/` (as `.safetensors` files) and selected through the LoRA controls in the interface. You can use another folder with the `--lora-dir path` launch option.
+For native Qwen-Image-2.1, place `.safetensors` LoRA files in the project-level `loras/` folder. On the **Generate** and **Edit** tabs, open **Advanced → LoRA**. There are five slots; enable a file and set its weight from −2 to 2. Use the refresh button to rescan the folder. You can point to another folder with the `--lora-dir path` launch option.
 
-A LoRA must be trained for a compatible architecture/model. SDXL, FLUX, and Qwen LoRAs are not interchangeable. The current external Diffusers adapter does not apply LoRAs; switch back to native Qwen to use the supported LoRA workflow.
+Supported formats include Diffusers/PEFT, DiffSynth, ComfyUI, ai-toolkit, and Kohya. LoRAs must be made specifically for **Qwen-Image 2.1**; LoRAs for Qwen-Image 1, 2512, Edit, SDXL, and FLUX are not interchangeable. DoRA, LoKr, and LoHa are not supported. The external Diffusers adapter does not apply LoRAs; switch back to native Qwen to use them.
 
 ## Additional Hugging Face models
 
