@@ -353,3 +353,12 @@ Verified directly from GitHub:
 All three final documentation-related GitHub Actions runs are confirmed successful. These are CI workflow results, not evidence of manual browser testing, Windows installation, GPU inference, or live LLM translation testing; those limitations stated above remain in effect.
 
 Next session should start by checking the live `main` HEAD and Actions status again, then continue with the recommended engineering tasks. The last verified repository HEAD at this handoff audit is `8a9212f77b3bf64c75ca8781f978ac4cfc00b53a`.
+
+
+## Upstream project attribution (2026-12-22)
+
+- Added a visible credit section to both user-facing READMEs.
+- English: “Photo UI is based on Fooocus-Qwen-Image-2.1” with a direct link and a heart.
+- Russian: “За основу Photo UI взят проект Fooocus-Qwen-Image-2.1” with the same direct link and a heart.
+- Upstream repository: https://github.com/ogoun/fooocus-qwen-image-2.1
+- This is an attribution/credit addition; it does not change application code or independently establish licensing for model weights, dependencies, or other third-party assets.
