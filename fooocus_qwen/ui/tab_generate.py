@@ -214,7 +214,7 @@ def build(studio, localizer: Localizer, language=None) -> dict:
                 )
             translate_enabled = localizer.bind(
                 gr.Checkbox(
-                    label="Переводить промт на английский" if lang == "ru" else "Translate prompt to English",
+                    label="Перевод модели" if lang == "ru" else "Model translation",
                     value=False,
                     info=(
                         "Перед генерацией перевести текст на английский через настроенную языковую модель. "
@@ -223,7 +223,7 @@ def build(studio, localizer: Localizer, language=None) -> dict:
                         "The original text in the prompt field stays unchanged.",
                     ),
                 ),
-                label=("Переводить промт на английский", "Translate prompt to English"),
+                label=("Перевод модели", "Model translation"),
                 info=(
                     "Перевести промт перед генерацией; без галочки исходный текст отправляется как есть.",
                     "Translate before generation; when unchecked, the original text is sent unchanged.",
