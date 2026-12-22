@@ -781,3 +781,81 @@ footer { display: none !important; }
     border-color: var(--error-border-color, #ef4444);
     color: var(--error-text-color, #ef4444);
 }
+
+ 
+/* --- Photo UI: сдержанная палитра в духе Fooocus --------------------------
+   Без градиентов, цветных поверхностей и ярких акцентов. Оставляем штатную
+   геометрию выше, а визуальный язык делаем нейтральным и плоским. */
+:root {
+    --primary-50: #f4f4f4 !important;
+    --primary-100: #e8e8e8 !important;
+    --primary-200: #d5d5d5 !important;
+    --primary-300: #bdbdbd !important;
+    --primary-400: #999999 !important;
+    --primary-500: #777777 !important;
+    --primary-600: #666666 !important;
+    --primary-700: #555555 !important;
+    --primary-800: #444444 !important;
+    --primary-900: #333333 !important;
+    --button-primary-background-fill: #555555 !important;
+    --button-primary-background-fill-hover: #666666 !important;
+    --button-primary-border-color: #666666 !important;
+    --button-primary-text-color: #ffffff !important;
+    --button-secondary-background-fill: #303030 !important;
+    --button-secondary-background-fill-hover: #3a3a3a !important;
+    --button-secondary-border-color: #505050 !important;
+    --button-secondary-text-color: #dddddd !important;
+    --border-color-primary: #454545 !important;
+    --border-color-accent: #666666 !important;
+    --background-fill-primary: #202020 !important;
+    --background-fill-secondary: #262626 !important;
+    --block-background-fill: #252525 !important;
+    --input-background-fill: #1d1d1d !important;
+    --body-background-fill: #1b1b1b !important;
+    --body-text-color: #dddddd !important;
+    --body-text-color-subdued: #999999 !important;
+    --block-label-text-color: #c8c8c8 !important;
+}
+
+/* Поверхности — однотонные; никакого цветного свечения и теней. */
+.gradio-container,
+.gradio-container .block,
+.gradio-container .form,
+.gradio-container .panel,
+.gradio-container .accordion {
+    box-shadow: none !important;
+}
+
+.gradio-container button,
+.gradio-container input,
+.gradio-container textarea,
+.gradio-container select,
+.gradio-container [role="tab"] {
+    border-radius: 5px !important;
+}
+
+.gradio-container button.primary,
+.gradio-container button[variant="primary"] {
+    background: #555555 !important;
+    border-color: #666666 !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+.gradio-container button.primary:hover,
+.gradio-container button[variant="primary"]:hover {
+    background: #666666 !important;
+}
+
+.gradio-container [role="tab"][aria-selected="true"] {
+    color: #eeeeee !important;
+    border-color: #777777 !important;
+    box-shadow: inset 0 -1px 0 #888888 !important;
+}
+
+.gradio-container .wrap,
+.gradio-container .panel,
+.gradio-container .block,
+.gradio-container .accordion {
+    background-image: none !important;
+}
