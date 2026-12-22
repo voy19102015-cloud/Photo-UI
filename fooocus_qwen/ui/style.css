@@ -901,3 +901,39 @@ footer { display: none !important; }
 .gradio-container [role="tablist"] {
     border-color: #454545 !important;
 }
+
+
+/* Никакого «неонового» аварийного акцента: остановка и ошибки тоже
+   оформлены спокойно, чтобы выделяться смыслом, а не ярким цветом. */
+:root {
+    --error-50: #eeeeee !important;
+    --error-100: #dddddd !important;
+    --error-200: #bbbbbb !important;
+    --error-500: #888888 !important;
+    --error-600: #777777 !important;
+    --error-700: #666666 !important;
+    --error-border-color: #666666 !important;
+    --error-text-color: #bbbbbb !important;
+    --button-cancel-background-fill: #303030 !important;
+    --button-cancel-background-fill-hover: #3a3a3a !important;
+}
+
+.gradio-container button.stop,
+.gradio-container button[variant="stop"],
+.gradio-container button.cancel {
+    background: #303030 !important;
+    color: #dddddd !important;
+    border: 1px solid #505050 !important;
+    box-shadow: none !important;
+}
+
+.gradio-container button.stop:hover,
+.gradio-container button[variant="stop"]:hover,
+.gradio-container button.cancel:hover {
+    background: #3a3a3a !important;
+}
+
+.fq-import-toast[data-error="true"] {
+    border-color: #666666 !important;
+    color: #bbbbbb !important;
+}
