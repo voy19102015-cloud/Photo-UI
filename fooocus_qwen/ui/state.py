@@ -733,6 +733,12 @@ class Studio:
             [slot.tag for slot in shown if slot.tag], annotation=mask_mode == MASK_ANNOTATION,
         )
 
+    def translate_prompt(self, prompt: str) -> str:
+        """Translate a user prompt to English using the configured language model."""
+        from ..prompting.translate import translate_prompt
+
+        return translate_prompt(self.llm_client(), prompt)
+
     def boost_result(
         self,
         prompt: str,
