@@ -315,3 +315,23 @@ User clarified that Photo UI should be **white/light**, not blue and not dark gr
 - The separate **AI boost** checkbox remains distinct; it rewrites/enhances the prompt and is not the translation toggle.
 - Added a presentation test to guard the Russian and English labels.
 - Commits: UI `3cd251412bd0003e33c54fa0b2838c4bbd896c76`; test `82e9439dae93f8a24f1686529ae601805e2941d9`.
+
+
+## Human-facing README refresh and language standard (2026-12-22)
+
+- Rewrote `README.md` as a concise, user-oriented guide in **US English** (American spelling and phrasing).
+- Rewrote `README.ru.md` as the matching Russian-language guide.
+- Both files link to each other at the top:
+  - README.md: **English (US)** · Русский
+  - README.ru.md: English (US) · **Русский**
+- GitHub's default repository landing page uses `README.md` (English US); Russian readers can open `README.ru.md` from the language link. Both files remain at the repository root.
+- The guides focus on end users: what Photo UI does, screenshots, requirements, Windows BAT setup, Linux setup, first launch, AI Boost vs. Model translation, third-party model limitations, file locations, and troubleshooting.
+- Removed the old long-form README sections that described video-generation workflows as if they were part of the current public UI. The new guides explicitly say the current interface is image-only.
+- English copy follows US usage (for example, color, labeled, recognized, program) rather than mixing British and American spelling.
+- Commits:
+  - English README: `f47af6c009306bd87afac761b62a9bea4c78d5f0`
+  - Russian README: `a3eb1837471723aa25cab8abeb9c879dc3d21a8c`
+- GitHub Actions runs triggered by the README updates:
+  - `51003517404` (English README)
+  - `51003523833` (Russian README)
+  - Their status must be checked before claiming validation.
