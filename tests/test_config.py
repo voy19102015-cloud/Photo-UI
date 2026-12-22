@@ -26,6 +26,13 @@ def test_model_dir_points_at_downloaded_weights():
     assert (config.MODEL_DIR / "model_index.json").is_file()
 
 
+def test_external_models_and_user_outputs_are_separate():
+    assert config.HF_MODELS_DIR == config.PROJECT_ROOT / "models" / "huggingface"
+    assert config.OUTPUT_DIR == config.USER_DIR / "outputs"
+    assert config.HF_MODELS_DIR != config.OUTPUT_DIR
+    assert config.HF_SELECTION_FILE == config.USER_DIR / "huggingface_model.json"
+
+
 def test_user_directories_are_created_on_demand():
     config.ensure_directories()
     for path in (config.OUTPUT_DIR, config.PROMPT_DIR, config.LOG_DIR, config.HF_MODELS_DIR):
