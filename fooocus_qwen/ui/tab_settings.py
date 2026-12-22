@@ -307,8 +307,10 @@ def build(studio, localizer: Localizer, language=None) -> dict:
             gr.Markdown(
                 "Здесь можно вручную скачать совместимую модель с Hugging Face. Файлы сторонних моделей "
                 "хранятся отдельно от Qwen в папке `models/huggingface`. Просмотр списка и выбор модели "
-                "не запускают загрузку. Поддерживаются только Diffusers text-to-image пайплайны с "
-                "`model_index.json`; произвольные репозитории и одиночные checkpoint-файлы не подходят.",
+                "не запускают загрузку. Поддерживаются семейства FLUX.1, SDXL, Stable Diffusion 1.x/2.x, "
+                "SD3/3.5, PixArt, Kandinsky V2.2 и совместимые Qwen-пайплайны — только Diffusers "
+                "text-to-image с `model_index.json`. Одиночные checkpoint-файлы и произвольные "
+                "репозитории не подходят.",
             ),
             value=(
                 "Здесь можно вручную скачать совместимую модель с Hugging Face. Файлы сторонних моделей "
@@ -317,8 +319,9 @@ def build(studio, localizer: Localizer, language=None) -> dict:
                 "`model_index.json`; произвольные репозитории и одиночные checkpoint-файлы не подходят.",
                 "Manually download compatible Hugging Face models here. External model files are stored "
                 "separately from Qwen in `models/huggingface`. Browsing and selecting models never starts "
-                "a download. Only Diffusers text-to-image pipelines with `model_index.json` are supported; "
-                "arbitrary repositories and single-file checkpoints are not compatible.",
+                "a download. Supported families: FLUX.1, SDXL, Stable Diffusion 1.x/2.x, SD3/3.5, PixArt, "
+                "Kandinsky V2.2 and compatible Qwen pipelines — Diffusers text-to-image only, with "
+                "`model_index.json`. Single-file checkpoints and arbitrary repositories are not compatible.",
             ),
         )
         hf_path = localizer.bind(
