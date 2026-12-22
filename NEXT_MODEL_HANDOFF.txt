@@ -225,3 +225,23 @@ HF model manager tests:
 https://github.com/voy19102015-cloud/test-/blob/main/tests/test_hf_models.py
 
 Before coding, fetch the current versions of the relevant files and inspect the current main branch. Do not rely on old summaries when the repository can be checked directly.
+
+
+## Latest user direction and Photo UI branding (2026-12-22)
+
+The user clarified the product direction:
+- Public project/application name is **Photo UI** (exact spelling, no Fooocus/Qwen in the public title).
+- The application is for still images only. Video generation must not be presented as an available user feature.
+- The visual direction should follow Fooocus: a simple image-generation workspace with a large result canvas, prompt and primary Generate action, with secondary controls grouped into Advanced settings. Keep image editing, image references, styles, LoRA, and gallery features; these are still photo workflows.
+
+Changes currently applied on main:
+- `fooocus_qwen/ui/i18n.py`: browser title is now `Photo UI` in both languages.
+- `fooocus_qwen/ui/app.py`: Video tab is hidden from the visible Gradio tab bar.
+- `fooocus_qwen/ui/tab_generate.py` and `fooocus_qwen/ui/tab_edit.py`: buttons that send images to the Video tab are hidden.
+- `README.md` and `README.ru.md`: public title and introduction now say Photo UI, describe the Fooocus-inspired image-only experience, and explicitly state that video generation is disabled.
+
+Important: video implementation files and internal gallery compatibility code have not been deleted; the video workspace is hidden and the video handoff buttons are hidden. This was intentionally a low-risk UI deactivation rather than a destructive removal of backend code. Do not claim the video subsystem was removed from the repository.
+
+The existing Generate tab already has the intended Fooocus-style structure in source: result canvas, prompt row with primary Generate button, and an Advanced accordion for secondary settings. Preserve this structure; avoid adding a large branded header or dashboard that pushes the canvas down.
+
+Do not claim browser appearance has been manually verified. Run the UI browser check and relevant tests after this change. Update this note with the actual latest commit and CI result once verified.
