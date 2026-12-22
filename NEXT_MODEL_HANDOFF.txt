@@ -20,7 +20,14 @@ Requirements:
 - Work in the main branch.
 - Preserve this TXT handoff so another model can continue the work.
 
-The user prefers concise, direct communication in Russian. This handoff is intentionally in English.
+## Communication and language preference — IMPORTANT
+
+- Speak to the user in Russian by default. The user communicates in Russian and expects the assistant to reply in Russian.
+- Match the user's language if they switch languages or explicitly request another language.
+- Keep replies friendly, natural, concise, and direct. The user uses casual language; a warm informal tone is appropriate.
+- Do not switch to English just because code, repository files, commit messages, or technical documentation are in English.
+- English is appropriate for internal project documentation such as this handoff file, unless the user asks otherwise.
+- Do not make the user read long technical explanations unless they ask for detail. Explain completed work and limitations in plain Russian.
 
 ## What has been implemented on main
 
