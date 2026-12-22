@@ -17,5 +17,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install --upgrade pip pytest
-      - run: mkdir -p tmp && python -m pytest --noconftest -q tests/test_hf_models.py
+      - run: python -m pip install --upgrade pip pytest pillow
+      - run: mkdir -p tmp && python -m pytest --noconftest -q tests/test_hf_models.py tests/test_prompt_translation.py
