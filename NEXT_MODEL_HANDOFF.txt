@@ -38,6 +38,29 @@ Requirements:
 - Work in the main branch.
 - Preserve this TXT handoff so another model can continue the work.
 
+
+## Recent feature: optional English prompt translation
+
+Added on main:
+- fooocus_qwen/prompting/translate.py — focused prompt translation helper using the configured OpenAI-compatible LLM client.
+- fooocus_qwen/ui/state.py — Studio.translate_prompt() entry point.
+- fooocus_qwen/ui/tab_generate.py — independent opt-in checkbox, “Translate prompt to English” / “Переводить промт на английский”.
+- tests/test_prompt_translation.py — tests for translation request, empty input/response, and preserving verbatim text requested inside the image.
+- .github/workflows/hf-model-manager.yml — runs the translation tests alongside HF manager tests in the Python 3.12/3.13 matrix.
+
+Behavior:
+- Checkbox OFF: the translation stage is skipped; the original prompt field value is passed through unchanged (unless the user separately enables the existing AI Boost feature).
+- Checkbox ON: the effective prompt (AI-boosted text if AI Boost is enabled, otherwise the original prompt) is translated to English before GenerationRequest is built. The visible original prompt field is never overwritten.
+- Translation uses the already configured external LLM endpoint; no separate translation service or automatic model download is introduced.
+- Translation errors are surfaced in the UI and generation stops rather than silently sending untranslated text.
+- Prompt instructions preserve exact text that the user explicitly wants rendered in the image, including quoted labels/signs and special reference tokens.
+
+Verified GitHub Actions run:
+https://github.com/voy19102015-cloud/test-/actions/runs/50992834896
+Both Python 3.12 and 3.13 jobs completed successfully, including compileall and the HF manager + prompt translation test command.
+
+Manual browser testing and an end-to-end translation against a real configured LLM endpoint have NOT yet been performed. Do not claim those were verified. The checkbox should be tested in the running UI with a configured LLM endpoint before calling the feature fully validated.
+
 ## What has been implemented on main
 
 ### Main feature
