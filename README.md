@@ -96,7 +96,7 @@ When you run `install.bat`, Photo UI downloads the built-in Qwen-Image-2.1 model
 4. In Photo UI, open **Settings** and expand the Hugging Face model manager.
 5. Paste the ID, optionally enter an HF token for a gated model, and select **Download model**.
 6. After the download, refresh the list, select the model, and select **Activate**.
-7. To switch back, select **Use Qwen**.
+7. To switch back, select **Switch back to Qwen**.
 
 External models are stored separately in `models/huggingface/`. A download starts only after you select the download button. For gated models, request access on Hugging Face first and review the model's license.
 
