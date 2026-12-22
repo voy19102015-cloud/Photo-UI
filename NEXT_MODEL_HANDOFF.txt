@@ -270,3 +270,12 @@ Latest follow-up:
   - `e0a7bbe2371dacffb8fefd58da58bdc0991825da` — run presentation checks in CI.
 - The existing Generate layout remains intentionally canvas-first with prompt below, and secondary controls in the side column / Advanced accordion. This is a Fooocus-inspired structure, not a verified pixel-perfect clone. Do not claim browser verification; a live browser session and visual comparison are still outstanding.
 - Video implementation remains in the repository but is hidden from the user-facing UI; the presentation test guards that boundary.
+
+
+## Explicit no-neon visual constraint (2026-12-22)
+User reiterated that Photo UI must not look neon/cyberpunk:
+- No neon, RGB, glow, bright accent colors, gradients, or decorative lighting.
+- Keep a restrained grayscale palette, flat dark surfaces, ordinary controls, thin neutral borders, and readable gray/white text.
+- Latest CSS pass also neutralizes stop/error states so they do not reintroduce bright red accents.
+- Commit: `fb9afcd5ad94e39c17f20e267175efdd2de6b8b6`.
+- Do not alter semantic reference annotation colors inside the image editor; those colors identify user-drawn regions and are functional image content, not UI decoration.
