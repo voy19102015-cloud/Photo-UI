@@ -29,6 +29,15 @@ def test_inspect_supported_diffusers_model(tmp_path):
     assert info.pipeline == "StableDiffusionXLPipeline"
 
 
+
+def test_inspect_rejects_img2img_pipeline(tmp_path):
+    (tmp_path / "model_index.json").write_text(json.dumps({
+        "_class_name": "FluxImg2ImgPipeline",
+    }), encoding="utf-8")
+    with pytest.raises(hf_models.ModelManagerError, match="Unsupported"):
+        hf_models.inspect_model(tmp_path)
+
+
 def test_inspect_rejects_unknown_pipeline(tmp_path):
     (tmp_path / "model_index.json").write_text(json.dumps({"_class_name": "CustomPipeline"}), encoding="utf-8")
     with pytest.raises(hf_models.ModelManagerError, match="Unsupported"):
