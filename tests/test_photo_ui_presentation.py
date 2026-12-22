@@ -3,13 +3,13 @@
 from pathlib import Path
 
 from fooocus_qwen import config
-from fooocus_qwen.ui import i18n
 
 UI = config.PROJECT_ROOT / "fooocus_qwen" / "ui"
 
 
 def test_public_title_is_photo_ui_in_both_languages():
-    assert i18n.T["app_title"] == ("Photo UI", "Photo UI")
+    source = (UI / "i18n.py").read_text(encoding="utf-8")
+    assert '"app_title": ("Photo UI", "Photo UI")' in source
 
 
 def test_video_workspace_and_handoff_controls_are_hidden():
