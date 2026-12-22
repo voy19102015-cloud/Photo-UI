@@ -245,3 +245,13 @@ Important: video implementation files and internal gallery compatibility code ha
 The existing Generate tab already has the intended Fooocus-style structure in source: result canvas, prompt row with primary Generate button, and an Advanced accordion for secondary settings. Preserve this structure; avoid adding a large branded header or dashboard that pushes the canvas down.
 
 Do not claim browser appearance has been manually verified. Run the UI browser check and relevant tests after this change. Update this note with the actual latest commit and CI result once verified.
+
+
+## Photo UI visual direction: monochrome Fooocus-like styling (2026-12-22)
+
+User explicitly requested a very simple interface, without colorful accents, as close as practical to original Fooocus.
+- `fooocus_qwen/ui/style.css`: appended a restrained monochrome theme override: neutral grayscale primary/button/border/background variables, flat surfaces, no shadows/gradients, small consistent corner radius, muted selected-tab underline.
+- Existing layout geometry and component arrangement were intentionally preserved; this is a palette/surface pass, not a full structural recreation of Fooocus.
+- Latest styling commit: `d1a5aeae1df5765e46235711558fbf7989e2826d`.
+- CI for this exact commit was queued at last check: https://github.com/voy19102015-cloud/test-/actions/runs/51001805349. Verify before claiming success.
+- Still required for a faithful visual match: open the app in the browser at desktop and mobile sizes, compare with a current Fooocus screenshot, and adjust component order/spacing only based on actual visual evidence. Do not claim pixel-perfect matching without that comparison.
