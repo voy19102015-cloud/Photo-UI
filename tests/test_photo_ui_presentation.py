@@ -27,3 +27,9 @@ def test_photo_ui_theme_uses_neutral_flat_surfaces():
     assert "--color-accent: #888888" in css
     assert "input[type=\"range\"]" in css
     assert "box-shadow: none !important" in css
+
+
+def test_translation_checkbox_is_named_model_translation_in_both_languages():
+    generate = (UI / "tab_generate.py").read_text(encoding="utf-8")
+    assert 'label="Перевод модели" if lang == "ru" else "Model translation"' in generate
+    assert 'label=("Перевод модели", "Model translation")' in generate
