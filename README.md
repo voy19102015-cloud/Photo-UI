@@ -1,10 +1,10 @@
-# Fooocus Qwen — AI Model Studio
+# Photo UI
 
 **English** · [Русский](README.ru.md)
 
-A local, browser-based image-generation studio powered by [Qwen-Image-2.1](https://huggingface.co/Qwen/Qwen-Image-2.1), with a manager for compatible third-party Hugging Face / Diffusers models. Generation, editing, outpainting and the gallery share one interface. Switch between Russian and English at any time. Third-party models are downloaded only on explicit request and currently support text-to-image generation only.
+A local, browser-based photo generation and editing studio with a Fooocus-inspired interface, powered by [Qwen-Image-2.1](https://huggingface.co/Qwen/Qwen-Image-2.1), with a manager for compatible third-party Hugging Face / Diffusers models. Images only: generation, editing, outpainting and the gallery. Video generation is disabled. Switch between Russian and English at any time. Third-party models are downloaded only on explicit request and currently support text-to-image generation only.
 
-![Images generated with Fooocus-Qwen-Image-2.1](docs/images/showcase.webp)
+![Images generated with Photo UI](docs/images/showcase.webp)
 
 <sub>All three images were made with the MiddleQuality preset (1536 px, 28 steps) straight from a plain prompt. The neon sign text is rendered by the model itself.</sub>
 
