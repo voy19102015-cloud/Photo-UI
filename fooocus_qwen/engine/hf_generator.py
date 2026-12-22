@@ -94,7 +94,17 @@ class HuggingFaceGenerator:
             "num_images_per_prompt": request.image_number,
         }
         accepted = inspect.signature(self._pipe.__call__).parameters
-        if "negative_prompt" in accepted:
+        accepts_kwargs = any(item.kind is inspect.Parameter.VAR_KEYWORD for item in accepted.values())
+        if request.image_number > 1 and "num_images_per_prompt" not in accepted and not accepts_kwargs:
+            raise ValueError("This Diffusers pipeline does not support generating multiple images in one request.")
+        required_controls = ("width", "height", "num_inference_steps", "generator")
+        missing_controls = [name for name in required_controls if name not in accepted and not accepts_kwargs]
+        if missing_controls:
+            raise ValueError(
+                f"This pipeline does not expose required generation parameter(s): {', '.join(missing_controls)}"
+            )
+        call = {name: value for name, value in call.items() if name in accepted or accepts_kwargs}
+        if "negative_prompt" in accepted or accepts_kwargs:
             call["negative_prompt"] = request.negative_prompt
         guidance = request.true_cfg_scale
         if guidance <= 1.0:
@@ -108,7 +118,7 @@ class HuggingFaceGenerator:
                 guidance = 4.5
             elif self.family in ("PixArt", "Kandinsky"):
                 guidance = 4.5
-        if "guidance_scale" in accepted:
+        if "guidance_scale" in accepted or accepts_kwargs:
             call["guidance_scale"] = guidance
         elif "true_cfg_scale" in accepted:
             call["true_cfg_scale"] = guidance
@@ -120,7 +130,7 @@ class HuggingFaceGenerator:
                 progress(0, step_index + 1, request.preset.num_inference_steps)
             return callback_kwargs
 
-        if "callback_on_step_end" in accepted:
+        if "callback_on_step_end" in accepted or accepts_kwargs:
             call["callback_on_step_end"] = on_step_end
         with self._lock:
             self._interrupted = False
