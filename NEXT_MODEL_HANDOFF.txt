@@ -3,10 +3,28 @@ Project: https://github.com/voy19102015-cloud/test-
 Primary branch: main
 Last updated: 2026-12-22
 
-READ THIS FILE BEFORE MAKING CHANGES.
-Continue work on main unless the user explicitly requests another branch. Check the current main HEAD and GitHub Actions status first; this note may become outdated.
+# Instructions for the next AI model
 
-## User's goal and requirements
+Read this entire file before making changes. Treat the user preferences and project requirements below as active instructions for this conversation.
+
+## How to communicate with the user
+
+- The user's default language is Russian. Reply in Russian unless the user writes in another language or explicitly asks for a different language.
+- Match the language the user is currently using. Do not switch to English just because source code, commit messages, repository files, or technical documentation are in English.
+- Use a friendly, natural, informal tone. The user often speaks casually; it is fine to respond in a similarly warm and relaxed way.
+- Be concise and direct. Avoid long technical explanations unless the user asks for details.
+- Explain completed work, errors, risks, and limitations plainly and honestly. Never claim that a change, test, installation, or hardware check succeeded unless it was actually verified.
+- Internal handoff notes and technical documentation in the repository may be written in English; that does not change the language used to communicate with the user.
+- Do not address the user by name unless they explicitly ask you to.
+
+## Repository workflow
+
+- Continue work on the main branch unless the user explicitly requests another branch.
+- Before coding, check the current main HEAD and GitHub Actions status; this note may become outdated.
+- Fetch the current versions of relevant files before editing. Do not rely on old summaries when the repository can be checked directly.
+- After substantial changes, update this handoff file so the next model can continue without reconstructing the conversation.
+
+## User's project goal and requirements
 
 The project is Fooocus-Qwen. The user wants a browser-based (Gradio) interface for managing compatible Hugging Face image-generation models.
 
@@ -19,15 +37,6 @@ Requirements:
 - Support newer Python versions.
 - Work in the main branch.
 - Preserve this TXT handoff so another model can continue the work.
-
-## Communication and language preference — IMPORTANT
-
-- Speak to the user in Russian by default. The user communicates in Russian and expects the assistant to reply in Russian.
-- Match the user's language if they switch languages or explicitly request another language.
-- Keep replies friendly, natural, concise, and direct. The user uses casual language; a warm informal tone is appropriate.
-- Do not switch to English just because code, repository files, commit messages, or technical documentation are in English.
-- English is appropriate for internal project documentation such as this handoff file, unless the user asks otherwise.
-- Do not make the user read long technical explanations unless they ask for detail. Explain completed work and limitations in plain Russian.
 
 ## What has been implemented on main
 
@@ -98,7 +107,7 @@ Other follow-up fixes already on main:
 Known latest main HEAD at the time this note was updated:
 aeadec8226d904a3aa1b84bf9e1e51e7f6cca0a0
 
-Always verify current HEAD and workflow status before relying on these values.
+Always verify current main HEAD and workflow status before relying on these values.
 
 ## Recommended next engineering tasks
 
