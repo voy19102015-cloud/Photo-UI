@@ -61,6 +61,36 @@ Both Python 3.12 and 3.13 jobs completed successfully, including compileall and 
 
 Manual browser testing and an end-to-end translation against a real configured LLM endpoint have NOT yet been performed. Do not claim those were verified. The checkbox should be tested in the running UI with a configured LLM endpoint before calling the feature fully validated.
 
+
+## UI naming, language, and external-model manager updates (2026-12-22)
+
+Recent changes on main:
+- Public-facing UI title: "Fooocus Qwen — AI Model Studio" (Russian: "Fooocus Qwen — студия моделей ИИ").
+- The app now defaults to Russian; users can switch to English with the existing RU/EN language button. CLI `--lang en` still explicitly selects English.
+- README.md and README.ru.md now describe the project as a browser-based Qwen studio with management of compatible third-party Hugging Face / Diffusers models. The docs explicitly state that external models are text-to-image only and are not universal checkpoint loaders.
+- The Settings tab's external-model manager is localized in both Russian and English, including its accordion title, explanation, folder field, repository ID, token field, buttons, status text, and limitations.
+- External model manager descriptions now accurately state that only compatible Diffusers text-to-image pipelines with `model_index.json` are supported; single-file checkpoints and arbitrary repositories are not accepted.
+- Added tests/test_model_storage_paths.py to assert the separation of external model storage, native Qwen weights, output folder, and persisted selection file.
+- CI workflow now runs those storage-path tests along with HF manager and prompt-translation tests on Python 3.12 and 3.13.
+
+Storage layout verified from source:
+- Native Qwen weights: project root / `Qwen-Image-2.1`.
+- Additional Hugging Face Diffusers models: project root / `models/huggingface`; each downloaded repo is stored in its own child folder named from owner and repo.
+- Generated images and finished videos: project root / `user/outputs/YYYY-MM-DD/` (gallery scans date folders).
+- Selected external model path: `user/huggingface_model.json`.
+- Saved prompts: `user/prompts`.
+- Logs: `logs`.
+- Startup calls `config.ensure_directories()`, which creates output, prompts, logs, and external-model directories. External model weights are fetched only from the explicit Download button. Activation uses local files only.
+
+Latest verified commit at the time of this update:
+a9dcf712cbc1bc7c85228098996fcf0751088cc5
+
+Successful CI run:
+https://github.com/voy19102015-cloud/test-/actions/runs/50993821133
+Both Python 3.12 and 3.13 jobs passed compileall and the HF manager, prompt translation, and model storage path tests.
+
+Manual browser interaction and actual inference with a downloaded third-party model have not yet been verified. Do not describe a generated UI mockup as an actual application screenshot.
+
 ## What has been implemented on main
 
 ### Main feature
