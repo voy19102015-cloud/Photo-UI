@@ -57,7 +57,7 @@ def inspect_model(path: Path) -> ModelInfo:
     if not family:
         supported = ", ".join(sorted(_PIPELINE_TO_FAMILY))
         raise ModelManagerError(f"Unsupported Diffusers pipeline {pipeline!r}. Supported classes: {supported}")
-    components = [name for name, value in data.items() if not name.startswith("_") and isinstance(value, list)]
+    components = [\n        name for name, value in data.items()\n        if not name.startswith("_") and isinstance(value, list)\n        and len(value) == 2 and value[0] is not None and value[1] is not None\n    ]
     missing = [name for name in components if not (root / name).exists()]
     if missing:
         raise ModelManagerError(f"Incomplete model folder; missing component(s): {', '.join(missing[:5])}")
