@@ -15,6 +15,8 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 MODEL_DIR = PROJECT_ROOT / "Qwen-Image-2.1"
+# Каталог пользовательских Diffusers-моделей Hugging Face.
+HF_MODELS_DIR = PROJECT_ROOT / "models" / "huggingface"
 # Дополнительные веса — каждое в своём каталоге рядом с основной моделью:
 # INT8-трансформер Unsloth (замена bf16-трансформера, 7.3 ГБ) и адаптер
 # дистиллята turbo (6 шагов вместо 16–40, 1.3 ГБ). Качаются по требованию.
@@ -124,7 +126,7 @@ def user_pose_dir() -> Path:
 
 def ensure_directories() -> None:
     """Создаёт каталоги пользовательских данных. Вызывается при старте."""
-    for path in (OUTPUT_DIR, PROMPT_DIR, LOG_DIR):
+    for path in (OUTPUT_DIR, PROMPT_DIR, LOG_DIR, HF_MODELS_DIR):
         path.mkdir(parents=True, exist_ok=True)
 
 
