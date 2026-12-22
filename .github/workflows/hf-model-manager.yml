@@ -18,4 +18,4 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install --upgrade pip pytest
-      - run: python -m pytest --noconftest -q tests/test_hf_models.py
+      - run: mkdir -p tmp && python -m pytest --noconftest -q tests/test_hf_models.py
