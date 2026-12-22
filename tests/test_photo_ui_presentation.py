@@ -33,3 +33,9 @@ def test_translation_checkbox_is_named_model_translation_in_both_languages():
     generate = (UI / "tab_generate.py").read_text(encoding="utf-8")
     assert 'label="Перевод модели" if lang == "ru" else "Model translation"' in generate
     assert 'label=("Перевод модели", "Model translation")' in generate
+
+
+def test_windows_installer_uses_public_project_name():
+    installer = (config.PROJECT_ROOT / "install.bat").read_text(encoding="utf-8")
+    assert "Photo UI - Windows installation" in installer
+    assert "Fooocus Qwen - Windows installation" not in installer
