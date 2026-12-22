@@ -335,3 +335,21 @@ User clarified that Photo UI should be **white/light**, not blue and not dark gr
   - `51003517404` (English README)
   - `51003523833` (Russian README)
   - Their status must be checked before claiming validation.
+
+## Final handoff audit — README CI completed (2026-12-22)
+
+This section supersedes the earlier note saying the README workflow statuses still needed to be checked.
+
+Verified directly from GitHub:
+- Current `main` HEAD: `8a9212f77b3bf64c75ca8781f978ac4cfc00b53a`.
+- The current HEAD commit updates this handoff file after the bilingual README refresh.
+- English (US) README workflow run `51003517404`: `completed`, conclusion `success`.
+  https://github.com/voy19102015-cloud/test-/actions/runs/51003517404
+- Russian README workflow run `51003523833`: `completed`, conclusion `success`.
+  https://github.com/voy19102015-cloud/test-/actions/runs/51003523833
+- Handoff update workflow run `51003549756`: `completed`, conclusion `success`.
+  https://github.com/voy19102015-cloud/test-/actions/runs/51003549756
+
+All three final documentation-related GitHub Actions runs are confirmed successful. These are CI workflow results, not evidence of manual browser testing, Windows installation, GPU inference, or live LLM translation testing; those limitations stated above remain in effect.
+
+Next session should start by checking the live `main` HEAD and Actions status again, then continue with the recommended engineering tasks. The last verified repository HEAD at this handoff audit is `8a9212f77b3bf64c75ca8781f978ac4cfc00b53a`.
