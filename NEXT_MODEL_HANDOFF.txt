@@ -306,3 +306,12 @@ User clarified that Photo UI should be **white/light**, not blue and not dark gr
 - Scope of verified checks: Python compilation and automated tests in CI. Not verified in this session: launching the full app in a real browser, visual rendering across OS themes, actual NVIDIA GPU inference, or a real external LLM translation request. Do not claim those were tested.
 - Final intended product constraints remain: Photo UI, Russian default with English option, image-only UI (video tab/actions hidden), white/light neutral grayscale appearance, no blue/neon/glow/gradients, manually downloaded third-party HF models stored separately from native Qwen and outputs.
 - No further changes are planned today. Resume from this file on the next session.
+
+
+## Translation checkbox label change (2026-12-22)
+
+- Renamed the optional Russian-to-English prompt translation checkbox in the generation tab to **«Перевод модели»** (English: **“Model translation”**).
+- Translation behavior is unchanged: it remains opt-in, translates the effective prompt before image generation, and does not overwrite the visible original prompt.
+- The separate **AI boost** checkbox remains distinct; it rewrites/enhances the prompt and is not the translation toggle.
+- Added a presentation test to guard the Russian and English labels.
+- Commits: UI `3cd251412bd0003e33c54fa0b2838c4bbd896c76`; test `82e9439dae93f8a24f1686529ae601805e2941d9`.
