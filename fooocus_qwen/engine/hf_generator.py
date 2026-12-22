@@ -96,10 +96,22 @@ class HuggingFaceGenerator:
         accepted = inspect.signature(self._pipe.__call__).parameters
         if "negative_prompt" in accepted:
             call["negative_prompt"] = request.negative_prompt
+        guidance = request.true_cfg_scale
+        if guidance <= 1.0:
+            if self.family == "FLUX.1":
+                guidance = 3.5
+            elif self.family.startswith("Stable Diffusion XL"):
+                guidance = 7.0
+            elif self.family.startswith("Stable Diffusion 1"):
+                guidance = 7.5
+            elif self.family.startswith("Stable Diffusion 3"):
+                guidance = 4.5
+            elif self.family in ("PixArt", "Kandinsky"):
+                guidance = 4.5
         if "guidance_scale" in accepted:
-            call["guidance_scale"] = request.true_cfg_scale
+            call["guidance_scale"] = guidance
         elif "true_cfg_scale" in accepted:
-            call["true_cfg_scale"] = request.true_cfg_scale
+            call["true_cfg_scale"] = guidance
 
         def on_step_end(pipe, step_index, timestep, callback_kwargs):
             if self._interrupted:
