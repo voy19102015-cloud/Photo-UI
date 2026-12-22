@@ -1,0 +1,83 @@
+ПЕРЕДАЧА КОНТЕКСТА ДЛЯ СЛЕДУЮЩЕЙ МОДЕЛИ
+Проект: https://github.com/voy19102015-cloud/test-
+Основная ветка: main
+Дата записи: 2026-12-22
+
+ВАЖНО: ПРОДОЛЖАТЬ РАБОТУ ИМЕННО В MAIN. Пользователь попросил закончить начатую работу и добавить этот TXT в основную ветку, чтобы следующая модель могла продолжить без потери контекста.
+
+ЦЕЛЬ ПРОЕКТА
+В проект Fooocus-Qwen добавлялся браузерный менеджер моделей Hugging Face: пользователь может искать/скачивать совместимые Diffusers-модели вручную, выбирать локальную модель и использовать её для генерации. Пользователь отдельно просил:
+- интерфейс работает в браузере (Gradio);
+- модели Hugging Face не скачиваются автоматически — только после явного действия пользователя;
+- отдельная папка для моделей;
+- BAT-файлы для установки и запуска Windows, не PowerShell;
+- поддержка новых версий Python;
+- довести работу до основной ветки.
+
+ЧТО УЖЕ СДЕЛАНО И СЛИТО В MAIN
+1. PR #2 был слит в main методом squash:
+   https://github.com/voy19102015-cloud/test-/pull/2
+   Коммит слияния: c46f648ae03c3828f7308e389154a9bf3ffc6dda
+2. Добавлены браузерный HF model manager и модуль fooocus_qwen/engine/hf_models.py:
+   - проверка HF repo ID;
+   - просмотр локальных Diffusers-моделей;
+   - явное скачивание через huggingface_hub.snapshot_download;
+   - проверка model_index.json и поддерживаемого pipeline;
+   - сохранение/сброс выбранной модели.
+3. Добавлен fooocus_qwen/engine/hf_generator.py — адаптер Diffusers для text-to-image:
+   - загружает модель локально через DiffusionPipeline.from_pretrained(..., local_files_only=True);
+   - при активации/генерации не должен автоматически скачивать недостающие веса;
+   - CUDA-only;
+   - ограниченная поддержка семейств: FLUX, SDXL, SD1/2, SD3/3.5, PixArt, Kandinsky, Qwen-Image в рамках известных Diffusers pipeline-классов;
+   - это НЕ поддержка любых произвольных репозиториев Hugging Face;
+   - внешний адаптер — text-to-image, без Qwen image editing/reference/mask/LoRA/style-функций.
+4. Интеграция в fooocus_qwen/ui/state.py и fooocus_qwen/ui/tab_settings.py:
+   - выбор локальной внешней модели;
+   - возврат к native Qwen;
+   - статус выбранной модели в браузерном UI.
+5. Папка моделей: models/huggingface; путь/настройки через config.
+6. Добавлены тесты tests/test_hf_models.py.
+7. Добавлены Windows BAT-файлы install.bat и run.bat, а также tools/install_windows.py.
+   - установка использует Python 3.12, fallback 3.13;
+   - запускает существующие этапы установки проекта и native Qwen;
+   - run.bat запускает Gradio UI.
+8. README.ru.md обновлён с описанием менеджера моделей и BAT-установки.
+9. Добавлен workflow .github/workflows/hf-model-manager.yml (Python 3.12/3.13).
+
+ПОСЛЕДНИЕ ДЕЙСТВИЯ В MAIN
+- CI workflow на коммите c46f648 упал на обоих Python версиях. Причина из логов:
+  tests/conftest.py импортировал fooocus_qwen.ui.app, а в CI устанавливали только pytest, поэтому не было gradio:
+  ModuleNotFoundError: No module named 'gradio'.
+- Исправлено коммитом 38256a2145920c857b07a8a00d6073ed7594ae98:
+  в .github/workflows/hf-model-manager.yml команда тестов заменена на:
+  python -m pytest --noconftest -q tests/test_hf_models.py
+  Это обходит общий conftest, который для этих изолированных unit-тестов не нужен.
+- На момент передачи повторный запуск CI ещё не был виден через GitHub connector. НЕ УТВЕРЖДАТЬ, ЧТО ТЕСТЫ ПРОШЛИ, ПОКА НЕ ПРОВЕРЕН СТАТУС.
+- Последний коммит 38256a2 сделан непосредственно в main.
+
+ОБЯЗАТЕЛЬНЫЕ СЛЕДУЮЩИЕ ШАГИ
+1. Проверить GitHub Actions для последнего коммита 38256a2145920c857b07a8a00d6073ed7594ae98:
+   - workflow HF model manager tests;
+   - Python 3.12 и 3.13;
+   - если тесты падают — открыть job logs, исправить причину прямо в main и дождаться зелёного CI.
+2. Запустить/проверить более широкие тесты проекта, если это возможно в CI без скачивания гигантских весов и без GPU.
+3. Провести code review интеграции hf_generator.py и state.py:
+   - inspect.signature(pipe.__call__) может быть проблемой для некоторых pipeline;
+   - проверить передачу progress/callback, guidance scale, dtype;
+   - убедиться, что Qwen-специфичные стили/LoRA/reference не ломают внешний режим;
+   - проверить выгрузку/перезагрузку генераторов и обработку ошибок;
+   - проверить список поддерживаемых pipeline-классов против реальной версии diffusers, зафиксированной в requirements.txt.
+4. Проверить Windows BAT-файлы и tools/install_windows.py на реальной Windows-машине с NVIDIA GPU. Этого здесь не выполняли.
+5. Не заявлять, что все модели HF совместимы: поддерживаются только совместимые Diffusers-модели с известными pipeline-классами и необходимыми локальными файлами.
+6. Не менять поведение native Qwen без причины. Важно: установщик проекта по-прежнему скачивает native Qwen-модель и её необходимые компоненты. Требование ручного скачивания относится к добавляемым внешним HF-моделям. У внешнего адаптера local_files_only=True.
+7. Учитывать, что пользователь хочет закончить работу и не терять контекст; отвечать ему по-русски, коротко, прямо и честно. Не обещать проверку, которой фактически не было.
+
+ССЫЛКИ
+Репозиторий: https://github.com/voy19102015-cloud/test-
+Основная ветка: https://github.com/voy19102015-cloud/test-/tree/main
+PR #2: https://github.com/voy19102015-cloud/test-/pull/2
+Workflow YAML: https://github.com/voy19102015-cloud/test-/blob/main/.github/workflows/hf-model-manager.yml
+Тесты HF: https://github.com/voy19102015-cloud/test-/blob/main/tests/test_hf_models.py
+Последний коммит на момент создания заметки: 38256a2145920c857b07a8a00d6073ed7594ae98
+
+Перед началом дальнейшей работы перечитай этот файл и проверь актуальный HEAD main и статус GitHub Actions — состояние репозитория могло измениться после даты записи.
