@@ -278,7 +278,7 @@ def build(studio, localizer: Localizer, language=None) -> dict:
                         # Связывается в app.py: результат — во вкладку Video
                         # (первым кадром, последним или в референсы — по режиму).
                         send_to_video = localizer.bind(
-                            gr.Button(pick("send_to_video", lang), size="sm"),
+                            gr.Button(pick("send_to_video", lang), size="sm", visible=False),
                             value=T["send_to_video"],
                         )
 
