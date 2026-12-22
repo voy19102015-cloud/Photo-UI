@@ -333,7 +333,7 @@ run.bat --lang ru --port 7870 --preset LowQuality
 | Ключ | Значение |
 |---|---|
 | `--host`, `--port` | адрес прослушивания (по умолчанию `0.0.0.0:7865`) |
-| `--lang en\|ru` | язык интерфейса при запуске (по умолчанию `en`; переключается кнопкой EN/RU в любой момент) |
+| `--lang en\|ru` | язык интерфейса при запуске (по умолчанию `ru`; переключается кнопкой RU/EN в любой момент) |
 | `--preset LowQuality\|MiddleQuality\|MaxQuality\|Turbo\|TurboDraft\|Turbo4\|QwenTurbo\|QwenTurboHD\|QwenTurbo2K` | пресет качества по умолчанию |
 | `--lora-dir ПУТЬ` | каталог файлов LoRA (по умолчанию `loras/`; можно указать каталог LoRA из ComfyUI) |
 | `--no-open-browser` | не открывать браузер |
