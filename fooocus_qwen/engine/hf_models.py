@@ -15,12 +15,12 @@ MODEL_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-
 
 SUPPORTED_PIPELINES: dict[str, tuple[str, ...]] = {
     "Qwen-Image": ("QwenImagePipeline", "QwenImage21Pipeline"),
-    "FLUX.1": ("FluxPipeline", "FluxFillPipeline", "FluxImg2ImgPipeline"),
-    "Stable Diffusion XL": ("StableDiffusionXLPipeline", "StableDiffusionXLImg2ImgPipeline"),
-    "Stable Diffusion 1.x/2.x": ("StableDiffusionPipeline", "StableDiffusionImg2ImgPipeline", "StableDiffusionInpaintPipeline"),
-    "Stable Diffusion 3/3.5": ("StableDiffusion3Pipeline", "StableDiffusion3Img2ImgPipeline"),
+    "FLUX.1": ("FluxPipeline",),
+    "Stable Diffusion XL": ("StableDiffusionXLPipeline",),
+    "Stable Diffusion 1.x/2.x": ("StableDiffusionPipeline",),
+    "Stable Diffusion 3/3.5": ("StableDiffusion3Pipeline",),
     "PixArt": ("PixArtAlphaPipeline", "PixArtSigmaPipeline"),
-    "Kandinsky": ("KandinskyV22Pipeline", "KandinskyV22Img2ImgPipeline"),
+    "Kandinsky": ("KandinskyV22Pipeline",),
 }
 _PIPELINE_TO_FAMILY = {p: family for family, pipelines in SUPPORTED_PIPELINES.items() for p in pipelines}
 
