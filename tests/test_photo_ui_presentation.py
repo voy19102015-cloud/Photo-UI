@@ -39,3 +39,8 @@ def test_windows_installer_uses_public_project_name():
     installer = (config.PROJECT_ROOT / "install.bat").read_text(encoding="utf-8")
     assert "Photo UI - Windows installation" in installer
     assert "Fooocus Qwen - Windows installation" not in installer
+
+
+def test_windows_installer_does_not_install_unused_video_engine():
+    installer = (config.PROJECT_ROOT / "tools" / "install_windows.py").read_text(encoding="utf-8")
+    assert '"--setup-video"' not in installer
