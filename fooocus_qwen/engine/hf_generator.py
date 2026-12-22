@@ -32,10 +32,11 @@ class HuggingFaceGenerator:
         import torch
         from diffusers import DiffusionPipeline
 
-        dtype = torch.float16
-        pipe = DiffusionPipeline.from_pretrained(str(model_path), torch_dtype=dtype, local_files_only=True)
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA is required for local Hugging Face image generation.")
+        use_bf16 = family in ("FLUX.1", "Stable Diffusion 3/3.5") and torch.cuda.is_bf16_supported()
+        dtype = torch.bfloat16 if use_bf16 else torch.float16
+        pipe = DiffusionPipeline.from_pretrained(str(model_path), torch_dtype=dtype, local_files_only=True)
         pipe.to("cuda")
         if hasattr(pipe, "set_progress_bar_config"):
             pipe.set_progress_bar_config(disable=True)
@@ -134,7 +135,11 @@ class HuggingFaceGenerator:
             call["callback_on_step_end"] = on_step_end
         with self._lock:
             self._interrupted = False
+            if hasattr(self._pipe, "_interrupt"):
+                self._pipe._interrupt = False
             output = self._pipe(**call)
+            if hasattr(self._pipe, "_interrupt"):
+                self._pipe._interrupt = False
         images = list(output.images)
         results = []
         for index, image in enumerate(images):
