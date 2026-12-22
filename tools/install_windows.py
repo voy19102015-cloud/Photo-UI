@@ -55,7 +55,6 @@ def main() -> int:
     run([python, "-m", "fooocus_qwen", "--setup-performance"])
     run([python, "-m", "fooocus_qwen", "--fetch-model"])
     run([python, "-m", "fooocus_qwen", "--setup-llm"])
-    run([python, "-m", "fooocus_qwen", "--setup-video"])
     run([python, "-m", "fooocus_qwen", "--selftest"])
     print("\nInstallation complete. Start the browser UI with run.bat")
     return 0
