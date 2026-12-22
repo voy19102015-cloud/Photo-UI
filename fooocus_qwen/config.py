@@ -70,6 +70,7 @@ USER_POSE_SUBDIR = "poses"
 LOG_DIR = PROJECT_ROOT / "logs"
 ENDPOINT_FILE = PROJECT_ROOT / "llm_endpoint.txt"
 SETTINGS_FILE = USER_DIR / "settings.json"
+HF_SELECTION_FILE = USER_DIR / "huggingface_model.json"
 
 PRESET_NAMES = (
     "LowQuality", "MiddleQuality", "MaxQuality", "Turbo", "TurboDraft", "Turbo4",
