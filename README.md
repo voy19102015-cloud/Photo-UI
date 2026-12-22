@@ -107,6 +107,10 @@ Your generated images and downloaded models stay in the project folders on your 
 
 For a bug report, include your operating system, GPU model, the error from the console, and the steps that caused it. Do not post access tokens or private prompts.
 
+## Credits
+
+Photo UI is based on [Fooocus-Qwen-Image-2.1](https://github.com/ogoun/fooocus-qwen-image-2.1). Thank you to the original project and its author for the foundation and inspiration. ❤️
+
 ## Project and development
 
 Photo UI is an open-source project. The application is built with Python, Gradio, PyTorch, and Hugging Face Diffusers.
