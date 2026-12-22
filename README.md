@@ -2,13 +2,7 @@
 
 **English** · [Русский](README.ru.md)
 
-A [Fooocus](https://github.com/lllyasviel/Fooocus)-style studio for the local
-[Qwen-Image-2.1](https://huggingface.co/Qwen/Qwen-Image-2.1) model: one prompt
-line, one **Generate** button, and everything else behind **Advanced**. It
-generates images from text, edits them by instruction — with a mask brush,
-colour annotations or an exact region — extends the canvas, and takes up to ten
-reference images. Everything runs on your own GPU — from a 24 GB desktop card
-down to an 8 GB laptop.
+A local, browser-based image-generation studio powered by [Qwen-Image-2.1](https://huggingface.co/Qwen/Qwen-Image-2.1), with a manager for compatible third-party Hugging Face / Diffusers models. Generation, editing, outpainting and the gallery share one interface. Switch between Russian and English at any time. Third-party models are downloaded only on explicit request and currently support text-to-image generation only.
 
 ![Images generated with Fooocus-Qwen-Image-2.1](docs/images/showcase.webp)
 
@@ -89,6 +83,7 @@ down to an 8 GB laptop.
   brief into shots, films them in a chain and joins them with transitions.
   Images go to the Video tab with one button. See [Video](#video).
 - **Bilingual interface** (English / Russian), switchable at any time.
+- **Third-party Hugging Face models**: manually download compatible Diffusers text-to-image models into the separate `models/huggingface` folder. Supported families include FLUX.1, SDXL, Stable Diffusion 1.x/2.x, SD3/3.5, PixArt, Kandinsky and compatible Qwen pipelines. Activation uses local files only. This is not a universal loader: single-file checkpoints and arbitrary repositories are unsupported; external models currently provide text-to-image only, without references, masks, editing or LoRA.
 - **HTTP API** (`--api`): everything the interface does — generate, edit,
   outpaint, poses, AI boost, gallery, settings — as JSON calls with a job
   queue and progress, protected by a Bearer token. The interface itself can
