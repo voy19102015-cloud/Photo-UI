@@ -54,3 +54,27 @@ def test_local_models_skips_invalid_folders(tmp_path):
     }), encoding="utf-8")
     (tmp_path / "partial").mkdir()
     assert [item.path.name for item in hf_models.local_models(tmp_path)] == ["valid"]
+
+
+
+def test_explicit_selection_persists_and_can_be_cleared(tmp_path):
+    model = tmp_path / "model"
+    model.mkdir()
+    (model / "unet").mkdir()
+    (model / "model_index.json").write_text(json.dumps({
+        "_class_name": "StableDiffusionPipeline",
+        "unet": ["diffusers", "UNet2DConditionModel"],
+    }), encoding="utf-8")
+    selection = tmp_path / "user" / "active.json"
+    assert hf_models.selected_model(selection) is None
+    hf_models.select_model(model, selection)
+    assert hf_models.selected_model(selection).path == model.resolve()
+    hf_models.select_model(None, selection)
+    assert hf_models.selected_model(selection) is None
+
+
+def test_selection_rejects_invalid_model_without_writing(tmp_path):
+    selection = tmp_path / "active.json"
+    with pytest.raises(hf_models.ModelManagerError):
+        hf_models.select_model(tmp_path / "missing", selection)
+    assert not selection.exists()
