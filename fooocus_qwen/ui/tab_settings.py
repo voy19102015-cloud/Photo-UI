@@ -24,7 +24,7 @@ import gradio as gr
 
 from .. import config
 from .. import settings as settings_module
-from ..engine import attention, hardware
+from ..engine import attention, hardware, hf_models
 from ..llm import LlmError, load_endpoint, parse_endpoint_file
 from ..llm import setup as llm_setup
 from . import layout
@@ -295,6 +295,50 @@ def build(studio, localizer: Localizer, language=None) -> dict:
             memory_refresh = localizer.bind(
                 gr.Button(pick("refresh", lang)), value=("Обновить", "Refresh")
             )
+
+    # Каталог моделей Hugging Face. Никаких сетевых запросов при открытии
+    # вкладки: загрузка начинается только по отдельному нажатию Download.
+    with gr.Accordion("Hugging Face — локальные модели", open=False):
+        gr.Markdown(
+            "Модели хранятся отдельно от Qwen: `models/huggingface`. "
+            "Выбор/сканирование не скачивает веса. Загрузка запускается только кнопкой ниже. "
+            "Поддерживаются Diffusers-пайплайны; обычные single-file checkpoints и произвольные "
+            "репозитории без model_index.json пока не принимаются."
+        )
+        gr.Textbox(value=str(config.HF_MODELS_DIR), label="Папка моделей", interactive=False)
+        hf_repo = gr.Textbox(label="Hugging Face repo ID", placeholder="black-forest-labs/FLUX.1-schnell")
+        hf_token = gr.Textbox(label="HF token (для gated-моделей, необязательно)", type="password")
+        with gr.Row():
+            hf_download = gr.Button("Скачать выбранную модель", variant="primary")
+            hf_refresh = gr.Button("Обновить список локальных моделей")
+        hf_local = gr.Dropdown(label="Модели на диске", choices=[], interactive=True)
+        hf_status = gr.Textbox(label="Статус моделей", interactive=False, lines=3)
+        gr.Markdown(
+            "Важно: этот каталог и ручная загрузка добавлены отдельно от штатного Qwen-движка. "
+            "Автоматическое переключение генератора на FLUX/SDXL/SD3 пока не включено; "
+            "для каждого семейства нужен совместимый адаптер, иначе модель не будет запускаться."
+        )
+
+    def refresh_hf_models():
+        models = hf_models.local_models(config.HF_MODELS_DIR)
+        choices = [(f"{item.family} — {item.path.name} ({item.pipeline})", str(item.path)) for item in models]
+        return gr.update(choices=choices, value=(choices[0][1] if choices else None)), (
+            f"Найдено моделей: {len(models)}" if models else "Папка пока пуста или нет полных Diffusers-моделей."
+        )
+
+    def download_hf_model(repo_id, token):
+        try:
+            path = hf_models.download_model(repo_id, config.HF_MODELS_DIR, token)
+            models = hf_models.local_models(config.HF_MODELS_DIR)
+            choices = [(f"{item.family} — {item.path.name} ({item.pipeline})", str(item.path)) for item in models]
+            return gr.update(choices=choices, value=str(path)), f"Модель загружена и проверена: {path}"
+        except Exception as error:  # noqa: BLE001 — сетевые/HF ошибки показываем в UI
+            models = hf_models.local_models(config.HF_MODELS_DIR)
+            choices = [(f"{item.family} — {item.path.name} ({item.pipeline})", str(item.path)) for item in models]
+            return gr.update(choices=choices), f"Ошибка загрузки/проверки: {error}"
+
+    hf_refresh.click(refresh_hf_models, outputs=[hf_local, hf_status])
+    hf_download.click(download_hf_model, inputs=[hf_repo, hf_token], outputs=[hf_local, hf_status])
 
     def store_endpoint(address_text, token_text, lang):
         address_text = (address_text or "").strip()
