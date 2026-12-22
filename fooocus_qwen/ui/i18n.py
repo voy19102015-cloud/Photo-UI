@@ -44,7 +44,7 @@ import gradio as gr
 LANGUAGES = ("ru", "en")
 
 T: dict[str, tuple[str, str]] = {
-    "app_title": ("Fooocus Qwen — студия моделей ИИ", "Fooocus Qwen — AI Model Studio"),
+    "app_title": ("Photo UI", "Photo UI"),
     # Страница входа Gradio (``--username``/``--password``).
     "auth_message": ("Войдите, чтобы открыть студию.", "Sign in to open the studio."),
     "tab_generate": ("Генерация", "Generate"),
