@@ -82,6 +82,34 @@ These are two separate options:
 
 Both options are optional and use the configured language-model service. If you do not configure one, you can still use the normal image-generation workflow without them.
 
+## Your own models and LoRAs
+
+### The built-in model
+
+When you run `install.bat`, Photo UI downloads the built-in Qwen-Image-2.1 model into `Qwen-Image-2.1/`. It is the default model; you do not need to find it or add it through the Hugging Face manager. The installer also asks you to choose a performance profile and optionally configure an external language-model server. If you skip the language server, image generation still works, but AI Boost and Model translation will not.
+
+### Add a model from Hugging Face
+
+1. Open [Hugging Face Models](https://huggingface.co/models) and choose a model that provides a Diffusers text-to-image pipeline.
+2. Check that its repository contains `model_index.json` and uses a supported pipeline class.
+3. Copy the repository ID in `owner/name` format—not the page URL or a single file name.
+4. In Photo UI, open **Settings** and expand the Hugging Face model manager.
+5. Paste the ID, optionally enter an HF token for a gated model, and select **Download model**.
+6. After the download, refresh the list, select the model, and select **Activate**.
+7. To switch back, select **Use Qwen**.
+
+External models are stored separately in `models/huggingface/`. A download starts only after you select the download button. For gated models, request access on Hugging Face first and review the model's license.
+
+Supported pipeline classes include Qwen Image, FLUX.1, Stable Diffusion 1.x/2.x, SDXL, SD3/3.5, PixArt, and Kandinsky V2.2. Compatibility is determined by the actual `_class_name` in `model_index.json`, not just the model's display name.
+
+**External-model limitations:** the current adapter supports text-to-image only. Reference images, editing/masks, Fooocus styles, and LoRAs are not supported by this adapter. CUDA is required, and the model must fit the available GPU/system memory for its pipeline. Not every Hugging Face model is compatible, and a successful download does not guarantee that inference will work.
+
+### Your own LoRAs
+
+Compatible LoRA files for the native Qwen model can be placed in `loras/` (as `.safetensors` files) and selected through the LoRA controls in the interface. You can use another folder with the `--lora-dir path` launch option.
+
+A LoRA must be trained for a compatible architecture/model. SDXL, FLUX, and Qwen LoRAs are not interchangeable. The current external Diffusers adapter does not apply LoRAs; switch back to native Qwen to use the supported LoRA workflow.
+
 ## Additional Hugging Face models
 
 The model manager lets you download compatible third-party models when you choose to. Downloads do not start automatically.
