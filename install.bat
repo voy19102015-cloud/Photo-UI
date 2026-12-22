@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 chcp 65001 >nul
 echo ==========================================
-echo   Fooocus Qwen - Windows installation
+echo   Photo UI - Windows installation
 echo   Native BAT launcher (no PowerShell)
 echo ==========================================
 where py >nul 2>nul
