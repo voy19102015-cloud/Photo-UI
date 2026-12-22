@@ -212,6 +212,23 @@ def build(studio, localizer: Localizer, language=None) -> dict:
                 boost_now = localizer.bind(
                     gr.Button(pick("boost_now", lang)), value=("Переписать сейчас", "Rewrite now")
                 )
+            translate_enabled = localizer.bind(
+                gr.Checkbox(
+                    label="Переводить промт на английский" if lang == "ru" else "Translate prompt to English",
+                    value=False,
+                    info=(
+                        "Перед генерацией перевести текст на английский через настроенную языковую модель. "
+                        "Исходный текст в поле промта не изменится.",
+                        "Translate the prompt into English with the configured language model before generation. "
+                        "The original text in the prompt field stays unchanged.",
+                    ),
+                ),
+                label=("Переводить промт на английский", "Translate prompt to English"),
+                info=(
+                    "Перевести промт перед генерацией; без галочки исходный текст отправляется как есть.",
+                    "Translate before generation; when unchecked, the original text is sent unchanged.",
+                ),
+            )
 
             # Поле переписанного промта видно, только пока буст включён или
             # в поле есть текст: пустое, оно стояло под промтом всегда и
@@ -355,7 +372,7 @@ def build(studio, localizer: Localizer, language=None) -> dict:
         return text, chosen, gr.update(value=bool(text)), source, message
 
     def run(
-        prompt_text, boosted_text, boost_source_text, use_boost, current_references,
+        prompt_text, boosted_text, boost_source_text, use_boost, translate_to_english, current_references,
         quality_name, ratio_value, count, style_names, negative_text, cfg_value, seed_value,
         kv_value, scale_value, lang, lora_state=None,
         progress=gr.Progress(track_tqdm=True),
@@ -383,6 +400,27 @@ def build(studio, localizer: Localizer, language=None) -> dict:
                 )  # сюда попадаем только при пустом поле, предупреждать не о чем
                 if wh_ratio in aspect.ASPECT_RATIOS:
                     ratio_value = wh_ratio
+
+            # Translation is a separate, opt-in step. It never edits the visible
+            # prompt field and runs after optional AI boost so the final text sent
+            # to the image model is English when this checkbox is enabled.
+            if translate_to_english and (effective or prompt_text or "").strip():
+                progress(0, desc=(
+                    "Перевод промта на английский…" if lang == "ru" else "Translating prompt to English…"
+                ))
+                try:
+                    effective = studio.translate_prompt(effective or prompt_text)
+                except Exception as error:  # noqa: BLE001 — LLM/network errors are shown in the UI
+                    LOGGER.exception("Prompt translation failed")
+                    failure = (
+                        f"Не удалось перевести промт: {error}" if lang == "ru"
+                        else f"Could not translate the prompt: {error}"
+                    )
+                    return [], sentences(message, failure)
+                message = sentences(message, (
+                    "Промт переведён на английский." if lang == "ru"
+                    else "Prompt translated into English."
+                ))
 
             # Негодные LoRA не подключаются, а строка состояния говорит почему.
             chosen_loras, skipped = lora_slots.resolve(studio.config.lora_dir, lora_state, lang)
@@ -523,7 +561,7 @@ def build(studio, localizer: Localizer, language=None) -> dict:
 
     run_button.click(
         run,
-        [prompt, boosted, boost_source, boost_enabled, references, quality, ratio,
+        [prompt, boosted, boost_source, boost_enabled, translate_enabled, references, quality, ratio,
          image_number, styles, negative, cfg, seed, kv_cache, reference_scale, language, loras.state],
         [result, status],
         # Общая с вкладкой редактирования группа очереди: без неё предел
@@ -566,6 +604,7 @@ def build(studio, localizer: Localizer, language=None) -> dict:
         "selected": selected,
         "prompt": prompt,
         "boosted": boosted,
+        "translate_enabled": translate_enabled,
         "negative": negative,
         "styles": styles,
         "quality": quality,
