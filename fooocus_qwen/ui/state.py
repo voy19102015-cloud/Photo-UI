@@ -364,6 +364,17 @@ class Studio:
         settings_module.update(memory_profile=profile)
         self.unload()
 
+    def select_hf_model(self, path: str | Path | None) -> None:
+        """Switch between an inspected local Diffusers model and native Qwen."""
+        from ..engine import hf_models
+
+        # Validate before unloading the currently working model.
+        if path is not None:
+            hf_models.inspect_model(Path(path))
+        self.unload()
+        hf_models.select_model(Path(path) if path else None, config.HF_SELECTION_FILE)
+        LOGGER.info("Active image model changed to %s", path or "native Qwen")
+
     def unload(self) -> None:
         """Выгружает модель, дождавшись конца текущей генерации."""
         generator = self._generator
