@@ -1,4 +1,4 @@
-# Fooocus-Qwen-Image-2.1
+# Fooocus Qwen — студия моделей ИИ
 
 [English](README.md) · **Русский**
 
