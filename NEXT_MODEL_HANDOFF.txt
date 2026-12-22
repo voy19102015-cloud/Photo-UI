@@ -279,3 +279,13 @@ User reiterated that Photo UI must not look neon/cyberpunk:
 - Latest CSS pass also neutralizes stop/error states so they do not reintroduce bright red accents.
 - Commit: `fb9afcd5ad94e39c17f20e267175efdd2de6b8b6`.
 - Do not alter semantic reference annotation colors inside the image editor; those colors identify user-drawn regions and are functional image content, not UI decoration.
+
+
+## Light theme correction (2026-12-22)
+
+User clarified that Photo UI should be **white/light**, not blue and not dark gray. Updated `fooocus_qwen/ui/style.css` on main:
+- Added a final light-theme override so the actual rendered surfaces are white, with light-gray panels/inputs/borders and dark readable text.
+- Primary and secondary buttons are restrained light gray; focus, selected tabs, sliders, and checkboxes use neutral gray rather than blue.
+- Kept the no-neon/no-gradient/no-glow requirement.
+- CSS commit: be8ad9e1ce1fcbc1095012ae930061f7463510fa.
+- This is a CSS implementation change only; live browser appearance has not yet been manually verified. Check the app in both light and dark OS/browser preferences if possible, since Gradio theme internals may vary by version.
