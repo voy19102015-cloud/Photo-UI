@@ -2,7 +2,7 @@
 
 # Пайплайна QwenImage21Pipeline нет ни в одном релизе PyPI, только в main.
 # Коммит зафиксирован: без этого сборка невоспроизводима.
-diffusers @ git+https://github.com/huggingface/diffusers@cc8644b447d8f11074d3df06d0ee0e3e7c91bf75
+diffusers @ https://github.com/huggingface/diffusers/archive/cc8644b447d8f11074d3df06d0ee0e3e7c91bf75.zip
 
 # Qwen3-VL как текстовый энкодер требует пятую ветку transformers.
 transformers>=5.17
