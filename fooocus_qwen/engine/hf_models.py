@@ -94,3 +94,31 @@ def download_model(repo_id: str, root: Path, token: str | None = None) -> Path:
                       ignore_patterns=[".git*"], max_workers=4)
     inspect_model(destination)
     return destination
+
+
+def selected_model(selection_file: Path) -> ModelInfo | None:
+    """Return the explicitly selected local model, or None for native Qwen."""
+    selection_file = Path(selection_file)
+    try:
+        raw = json.loads(selection_file.read_text(encoding="utf-8"))
+        path = raw.get("path") if isinstance(raw, dict) else None
+    except FileNotFoundError:
+        return None
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ModelManagerError(f"Cannot read active model selection: {error}") from error
+    if not path:
+        return None
+    return inspect_model(Path(path))
+
+
+def select_model(path: Path | None, selection_file: Path) -> None:
+    """Persist an explicit local model choice; None restores native Qwen."""
+    selection_file = Path(selection_file)
+    if path is None:
+        selection_file.unlink(missing_ok=True)
+        return
+    info = inspect_model(Path(path))
+    selection_file.parent.mkdir(parents=True, exist_ok=True)
+    temporary = selection_file.with_suffix(".tmp")
+    temporary.write_text(json.dumps({"path": str(info.path)}, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary.replace(selection_file)
