@@ -26,7 +26,7 @@ Read this entire file before making changes. Treat the user preferences and proj
 
 ## User's project goal and requirements
 
-The project is Fooocus-Qwen. The user wants a browser-based (Gradio) interface for managing compatible Hugging Face image-generation models.
+The public application name is Photo UI. The repository and Python package retain legacy `fooocus_qwen` names. The user wants a browser-based (Gradio) interface for image generation and editing with a Fooocus-inspired workflow.
 
 Requirements:
 - The UI must run in the browser.
@@ -65,7 +65,7 @@ Manual browser testing and an end-to-end translation against a real configured L
 ## UI naming, language, and external-model manager updates (2026-12-22)
 
 Recent changes on main:
-- Public-facing UI title: "Fooocus Qwen — AI Model Studio" (Russian: "Fooocus Qwen — студия моделей ИИ").
+- Public-facing UI title: "Photo UI" in both Russian and English.
 - The app now defaults to Russian; users can switch to English with the existing RU/EN language button. CLI `--lang en` still explicitly selects English.
 - README.md and README.ru.md now describe the project as a browser-based Qwen studio with management of compatible third-party Hugging Face / Diffusers models. The docs explicitly state that external models are text-to-image only and are not universal checkpoint loaders.
 - The Settings tab's external-model manager is localized in both Russian and English, including its accordion title, explanation, folder field, repository ID, token field, buttons, status text, and limitations.
@@ -255,3 +255,18 @@ User explicitly requested a very simple interface, without colorful accents, as 
 - Latest styling commit: `d1a5aeae1df5765e46235711558fbf7989e2826d`.
 - CI for this exact commit was queued at last check: https://github.com/voy19102015-cloud/test-/actions/runs/51001805349. Verify before claiming success.
 - Still required for a faithful visual match: open the app in the browser at desktop and mobile sizes, compare with a current Fooocus screenshot, and adjust component order/spacing only based on actual visual evidence. Do not claim pixel-perfect matching without that comparison.
+
+
+## Photo UI monochrome control pass and presentation checks (2026-12-22)
+
+Latest follow-up:
+- Completed the grayscale styling beyond the main buttons and tabs: focus rings, checkbox/radio/range accents, input focus borders, links, and tab-list borders now use neutral gray.
+- Removed the remaining toast shadow so transient import messages follow the same flat visual language.
+- Added `tests/test_photo_ui_presentation.py` to guard the public title, hidden video workspace/handoff controls, and neutral theme tokens.
+- Added that test module to `.github/workflows/hf-model-manager.yml`; the workflow still tests Python 3.12 and 3.13.
+- Relevant commits:
+  - `a1b37eeebece2dc4fd40bf474deab9c28e48a752` — complete monochrome controls.
+  - `f33b87fbc70c0378684ba080fa36c1bb7661c7ab` — presentation tests independent of Gradio runtime.
+  - `e0a7bbe2371dacffb8fefd58da58bdc0991825da` — run presentation checks in CI.
+- The existing Generate layout remains intentionally canvas-first with prompt below, and secondary controls in the side column / Advanced accordion. This is a Fooocus-inspired structure, not a verified pixel-perfect clone. Do not claim browser verification; a live browser session and visual comparison are still outstanding.
+- Video implementation remains in the repository but is hidden from the user-facing UI; the presentation test guards that boundary.
