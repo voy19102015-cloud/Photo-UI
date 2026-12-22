@@ -28,7 +28,7 @@ def test_model_dir_points_at_downloaded_weights():
 
 def test_user_directories_are_created_on_demand():
     config.ensure_directories()
-    for path in (config.OUTPUT_DIR, config.PROMPT_DIR, config.LOG_DIR):
+    for path in (config.OUTPUT_DIR, config.PROMPT_DIR, config.LOG_DIR, config.HF_MODELS_DIR):
         assert path.is_dir()
 
 

@@ -262,12 +262,14 @@ MiniMax H3 снимает картинку и звук за один прохо�
 
 ## Установка
 
-Windows, из корня проекта:
+Windows, из корня проекта — основной вариант через BAT, без PowerShell:
 
-```powershell
-.\install.ps1
-.\run.ps1
+```bat
+install.bat
+run.bat
 ```
+
+Старые `install.ps1` и `run.ps1` также остаются доступными.
 
 Linux:
 
@@ -278,7 +280,7 @@ Linux:
 
 Что делает установка:
 
-1. создаёт `.venv` на Python 3.12;
+1. создаёт `.venv` на Python 3.12 (если его нет — 3.13);
 2. ставит `torch`/`torchvision` с CUDA-индекса PyTorch, затем остальное из `requirements.txt`;
 3. проверяет, что `torch` действительно собран с CUDA — сторонние пакеты умеют незаметно подменить его CPU-сборкой;
 4. **спрашивает о производительности**: точность трансформера — bf16
@@ -306,25 +308,27 @@ Linux:
 
 Полезные команды:
 
-```powershell
-.\install.ps1 -Recreate                                  # пересоздать .venv с нуля
+```bat
+install.bat --recreate                                   # пересоздать .venv с нуля
 .venv\Scripts\python -m fooocus_qwen --selftest          # проверить окружение
-.venv\Scripts\python -m fooocus_qwen --fetch-model       # скачать или докачать веса
+.venv\Scripts\python -m fooocus_qwen --fetch-model       # скачать или докачать штатные веса Qwen
 .venv\Scripts\python -m fooocus_qwen --setup-llm         # заново настроить языковую модель
 .venv\Scripts\python -m fooocus_qwen --setup-performance # заново выбрать точность и SageAttention
 ```
 
+Другие Diffusers-модели Hugging Face скачиваются только вручную из браузерной вкладки «Настройки» → «Hugging Face». При запуске и выборе модели их веса автоматически не загружаются. Для них требуется совместимый Diffusers `model_index.json`; загрузка модели сама по себе ещё не означает, что генератор этого семейства подключён.
+
 ## Запуск
 
-`run.ps1` поднимает сервер на `0.0.0.0:7865` — он доступен и с других машин
+`run.bat` (или `run.ps1`) поднимает сервер на `0.0.0.0:7865` — он доступен и с других машин
 вашей сети — и открывает `http://127.0.0.1:7865` в браузере, как только
 страницу можно отдать. Модель грузится в фоне, пока вы набираете первый промт
 (около 30 секунд).
 
 Аргументы передаются приложению:
 
-```powershell
-.\run.ps1 --lang ru --port 7870 --preset LowQuality
+```bat
+run.bat --lang ru --port 7870 --preset LowQuality
 ```
 
 | Ключ | Значение |

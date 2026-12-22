@@ -167,8 +167,20 @@ class Studio:
         if self._generator is None:
             with self._lock:
                 if self._generator is None:
-                    from ..engine import fetch, loader, presets
+                    from ..engine import fetch, hf_models, loader, presets
                     from ..engine.generator import Generator
+
+                    # Explicitly selected local Diffusers model takes precedence over Qwen.
+                    # The adapter uses local_files_only=True, so no remote fetch is possible.
+                    selected = hf_models.selected_model(config.HF_SELECTION_FILE)
+                    if selected is not None:
+                        from ..engine.hf_generator import HuggingFaceGenerator
+
+                        self._generator = HuggingFaceGenerator.from_pretrained(selected.path, selected.family)
+                        self._residency = None
+                        self._cache = None
+                        return self._generator
+
                     from ..engine.turbo import OfficialTurboTransformer, Turbo4Transformer, TurboAdapter
 
                     chosen = settings_module.load()
@@ -223,7 +235,11 @@ class Studio:
         прямо перед генерацией, и строка прогресса говорит об этом —
         полосу скачивания рисует ``gr.Progress(track_tqdm=True)``.
         """
-        from ..engine import presets
+        from ..engine import hf_models, presets
+
+        # Do not download Qwen Turbo adapters while an external model is active.
+        if hf_models.selected_model(config.HF_SELECTION_FILE) is not None:
+            return None
 
         if getattr(preset, "transformer", "") == presets.TURBO4:
             if self.turbo4_weights_present():
@@ -348,6 +364,17 @@ class Studio:
         settings_module.update(memory_profile=profile)
         self.unload()
 
+    def select_hf_model(self, path: str | Path | None) -> None:
+        """Switch between an inspected local Diffusers model and native Qwen."""
+        from ..engine import hf_models
+
+        # Validate before unloading the currently working model.
+        if path is not None:
+            hf_models.inspect_model(Path(path))
+        self.unload()
+        hf_models.select_model(Path(path) if path else None, config.HF_SELECTION_FILE)
+        LOGGER.info("Active image model changed to %s", path or "native Qwen")
+
     def unload(self) -> None:
         """Выгружает модель, дождавшись конца текущей генерации."""
         generator = self._generator
@@ -387,6 +414,9 @@ class Studio:
         settings_module.update(sage_attention=enabled)
         if self._generator is None:
             return enabled and attention.sage_available()
+        if self._residency is None:
+            # Qwen attention hooks are not assumed compatible with other families.
+            return False
         with self._generator.exclusive():
             return attention.apply(self._generator.pipe.transformer, enabled)
 
@@ -422,6 +452,8 @@ class Studio:
         return self._generator is not None
 
     def memory_report(self, lang: str) -> str:
+        if self._generator is not None and self._residency is None:
+            return f"Hugging Face model loaded: {self._generator.family}"
         if self._residency is None:
             return say("model_not_loaded", lang)
         stats = self._residency.stats()
