@@ -312,17 +312,23 @@ def build(studio, localizer: Localizer, language=None) -> dict:
             hf_download = gr.Button("Скачать выбранную модель", variant="primary")
             hf_refresh = gr.Button("Обновить список локальных моделей")
         hf_local = gr.Dropdown(label="Модели на диске", choices=[], interactive=True)
+        with gr.Row():
+            hf_activate = gr.Button("Использовать выбранную модель", variant="primary")
+            hf_native = gr.Button("Вернуться к Qwen")
         hf_status = gr.Textbox(label="Статус моделей", interactive=False, lines=3)
         gr.Markdown(
-            "Важно: этот каталог и ручная загрузка добавлены отдельно от штатного Qwen-движка. "
-            "Автоматическое переключение генератора на FLUX/SDXL/SD3 пока не включено; "
-            "для каждого семейства нужен совместимый адаптер, иначе модель не будет запускаться."
+            "Внешние модели работают в режиме текст-в-картинку. Референсы, маски, правка, LoRA и "
+            "специальные пресеты Qwen доступны только при возврате к штатной модели Qwen. "
+            "При выборе внешней модели веса читаются только с диска; сетевые загрузки отключены."
         )
 
     def refresh_hf_models():
         models = hf_models.local_models(config.HF_MODELS_DIR)
         choices = [(f"{item.family} — {item.path.name} ({item.pipeline})", str(item.path)) for item in models]
-        return gr.update(choices=choices, value=(choices[0][1] if choices else None)), (
+        active = hf_models.selected_model(config.HF_SELECTION_FILE)
+        active_path = str(active.path) if active else None
+        value = active_path if active_path and any(path == active_path for _, path in choices) else (choices[0][1] if choices else None)
+        return gr.update(choices=choices, value=value), (
             f"Найдено моделей: {len(models)}" if models else "Папка пока пуста или нет полных Diffusers-моделей."
         )
 
@@ -337,8 +343,26 @@ def build(studio, localizer: Localizer, language=None) -> dict:
             choices = [(f"{item.family} — {item.path.name} ({item.pipeline})", str(item.path)) for item in models]
             return gr.update(choices=choices), f"Ошибка загрузки/проверки: {error}"
 
+    def activate_hf_model(path):
+        try:
+            if not path:
+                return "Сначала выберите локальную модель."
+            studio.select_hf_model(path)
+            return f"Активна модель: {path}. Генерация поддерживается в режиме текст-в-картинку."
+        except Exception as error:  # noqa: BLE001 — ошибка модели видна в браузере
+            return f"Не удалось активировать модель: {error}"
+
+    def activate_native_qwen():
+        try:
+            studio.select_hf_model(None)
+            return "Активна штатная модель Qwen."
+        except Exception as error:  # noqa: BLE001
+            return f"Не удалось переключиться на Qwen: {error}"
+
     hf_refresh.click(refresh_hf_models, outputs=[hf_local, hf_status])
     hf_download.click(download_hf_model, inputs=[hf_repo, hf_token], outputs=[hf_local, hf_status])
+    hf_activate.click(activate_hf_model, inputs=[hf_local], outputs=[hf_status])
+    hf_native.click(activate_native_qwen, outputs=[hf_status])
 
     def store_endpoint(address_text, token_text, lang):
         address_text = (address_text or "").strip()
