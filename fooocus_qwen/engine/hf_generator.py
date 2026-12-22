@@ -34,7 +34,7 @@ class HuggingFaceGenerator:
 
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA is required for local Hugging Face image generation.")
-        use_bf16 = family in ("FLUX.1", "Stable Diffusion 3/3.5") and torch.cuda.is_bf16_supported()
+        use_bf16 = family in ("FLUX.1", "Stable Diffusion 3/3.5", "Qwen-Image") and torch.cuda.is_bf16_supported()
         dtype = torch.bfloat16 if use_bf16 else torch.float16
         pipe = DiffusionPipeline.from_pretrained(str(model_path), torch_dtype=dtype, local_files_only=True)
         pipe.to("cuda")
